@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '**.zip'
+      - '.github/workflows/descomprimir.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,8 +18,8 @@ jobs:
           shopt -s nullglob
           for z in *.zip; do
             case "$z" in
-              *Puerto_Williams*) d=empresas ;;
-              *Buenas_pr*) d=buenas-practicas ;;
+              *Puerto*Williams*) d=empresas ;;
+              *Buenas*) d=buenas-practicas ;;
               *) continue ;;
             esac
             rm -rf "$d"
