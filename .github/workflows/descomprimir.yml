@@ -1,0 +1,34 @@
+name: Descomprimir paneles
+on:
+  push:
+    paths:
+      - '**.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  descomprimir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir y ubicar cada panel en su carpeta
+        run: |
+          set -e
+          shopt -s nullglob
+          for z in *.zip; do
+            case "$z" in
+              *Puerto_Williams*) d=empresas ;;
+              *Buenas_pr*) d=buenas-practicas ;;
+              *) continue ;;
+            esac
+            rm -rf "$d"
+            mkdir -p "$d"
+            unzip -o "$z" -d "$d"
+            sed -i 's/ (Copy)<\/title>/<\/title>/' "$d/index.html"
+            git rm -q "$z"
+          done
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Descomprime los paneles en empresas/ y buenas-practicas/" || echo "Sin cambios"
+          git push
