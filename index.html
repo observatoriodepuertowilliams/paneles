@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Indicadores de intensidad turística de la Comuna de Cabo de Hornos · Observatorio de Turismo Sostenible de Puerto Williams</title>
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<script>
+// Copias nocturnas del Observatorio (GitHub Actions, carpeta datos/): el panel las usa primero
+// y recurre a la fuente en línea solo si faltan.
+window.datosNocturnos = async function (nombre) {
+  const r = await fetch('datos/' + nombre, { cache: 'no-store' });
+  if (!r.ok) throw new Error('sin copia nocturna');
+  const j = await r.json();
+  if (!j || !j.datos || !j.generado) throw new Error('copia nocturna inválida');
+  return j;
+};
+window.fechaCorta = function (iso) { const p = String(iso).split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : String(iso); };
+</script>
 <meta name="description" content="Panel de datos del Observatorio de Turismo Sostenible de Puerto Williams: visitantes por residente, estacionalidad, trekking, orígenes y cruceros, con fuentes oficiales.">
 <style>
   :root { --atr-nat: #4f8f5b; --atr-cul: #d1802a;
@@ -1281,7 +1297,18 @@ window.VIVO = (function () {
     return csv.map((r) => { const o = {}; cols.forEach((c) => { o[c.trim()] = celda(r[c]); }); return o; })
       .filter((o) => Object.values(o).some((v) => v != null));
   }
+  const RESPALDO = { config: 717839912, mensual: 283698034, poblacion: 301601183, vias_2024_25: 741313488, trekking: 533691786, paises: 1149780116, cruceros_temporadas: 557810509, sii_alojamiento: 1776006324 };
   async function traer(id, gid, saltar, ms) {
+    try { return await traerGoogle(id, gid, saltar, ms); } catch (e) {
+      const nombre = Object.keys(RESPALDO).find((k) => RESPALDO[k] === gid);
+      if (!nombre || id !== PLANILLA) throw e;
+      const r = await fetch('datos/planilla/' + nombre + '.csv', { cache: 'no-store' });
+      if (!r.ok) throw e;
+      estado.respaldo = true;
+      return filas(await r.text(), saltar);
+    }
+  }
+  async function traerGoogle(id, gid, saltar, ms) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), ms || 12000);
     try {
@@ -1296,7 +1323,8 @@ window.VIVO = (function () {
     const el = document.getElementById('estado-datos');
     if (!el) return;
     const f0 = String(estado.fecha || ''); const f = /^\d{4}-\d{2}-\d{2}$/.test(f0) ? f0.split('-').reverse().join('-') : f0;
-    if (estado.modo === 'vivo') { el.textContent = '● Datos en línea · actualizados ' + f; el.className = 'estado vivo'; el.title = 'El panel leyó la planilla del Observatorio al abrirse.'; }
+    if (estado.modo === 'vivo' && estado.respaldo) { el.textContent = '● Datos del Observatorio · copia automática'; el.className = 'estado vivo'; el.title = 'La planilla en línea no respondió; se usó la copia que el Observatorio guarda cada noche.'; }
+    else if (estado.modo === 'vivo') { el.textContent = '● Datos en línea · actualizados ' + f; el.className = 'estado vivo'; el.title = 'El panel leyó la planilla del Observatorio al abrirse.'; }
     else if (estado.modo === 'cargando') { el.textContent = '○ Conectando con la planilla…'; el.className = 'estado'; }
     else { el.textContent = '○ Copia guardada del ' + f; el.className = 'estado copia'; el.title = 'No se pudo leer la planilla en línea (' + (estado.error || 'sin conexión') + '). Se muestran los datos guardados en el panel.'; }
   }
@@ -1706,16 +1734,19 @@ window.MAPA = (function () {
     const el = document.getElementById('mapa-oferta-nota'); if (!el) return;
     const r = dash.data('oferta').data || [];
     const a = r.filter((x) => x.categoria === 'alojamiento').length, c = r.length - a;
-    el.textContent = 'Oferta según OpenStreetMap (' + (osmVivo ? 'leída en línea el ' : 'copia del ') + osmFecha + '): ' + a + ' alojamientos (incluye campings) y ' + c +
+    el.textContent = 'Oferta según OpenStreetMap (' + (osmVivo ? 'actualizada el ' : 'copia del ') + osmFecha + '): ' + a + ' alojamientos (incluye campings) y ' + c +
       ' lugares para comer o beber en Puerto Williams. Es un registro colaborativo e incompleto: sirve de referencia, no como catastro oficial.';
   }
   async function ofertaVivo() {
     try {
-      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
-      const r = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(OSM_Q), { signal: ctrl.signal });
-      clearTimeout(t);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
+      let j, noct = null;
+      try { noct = await window.datosNocturnos('osm.json'); j = noct.datos; } catch (e0) {
+        const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 20000);
+        const r = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(OSM_Q), { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        j = await r.json();
+      }
       const cat = (tp) => (/^(restaurant|cafe|bar|pub|fast_food)$/.test(tp) ? 'comida' : 'alojamiento');
       const vistos = new Set(), filas = [];
       (j.elements || []).forEach((e) => {
@@ -1728,7 +1759,7 @@ window.MAPA = (function () {
       });
       if (!filas.length) throw new Error('vacío');
       dash.load('oferta', filas);
-      const d = new Date(); osmFecha = String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(); osmVivo = true;
+      const d = new Date(); osmFecha = noct ? window.fechaCorta(noct.generado) : String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(); osmVivo = true;
       if (mapa && mapa.getSource('oferta')) mapa.getSource('oferta').setData(ofertaGeo());
     } catch (e) { console.warn('oferta OSM', e); }
     ofertaNota();
@@ -1948,7 +1979,8 @@ window.EXT = (function () {
     const fin = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth() - 1, 0));
     const u = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + COORD.lat + '&longitude=' + COORD.lon +
       '&start_date=2016-07-01&end_date=' + iso(fin) + '&daily=temperature_2m_mean,precipitation_sum,wind_speed_10m_max&timezone=America%2FPunta_Arenas';
-    const j = await json(u, 20000);
+    let j, noct = null;
+    try { noct = await window.datosNocturnos('clima.json'); j = noct.datos; } catch (e) { j = await json(u, 20000); }
     const d = j.daily, m = {};
     d.time.forEach((t, i) => {
       const k = t.slice(0, 7);
@@ -1961,7 +1993,7 @@ window.EXT = (function () {
       temp_media: Math.round(d3.mean(v.t) * 100) / 100, precip_mm: Math.round(d3.sum(v.p) * 10) / 10, viento_max_medio: Math.round(d3.mean(v.w) * 10) / 10 }));
     if (rows.length < 100) throw new Error('serie incompleta');
     dash.load('clima', rows);
-    estado.clima = { modo: 'vivo', fecha: dd(new Date()) };
+    estado.clima = { modo: 'vivo', fecha: noct ? window.fechaCorta(noct.generado) : dd(new Date()), nocturno: !!noct };
   }
 
   async function wiki() {
@@ -1969,22 +2001,25 @@ window.EXT = (function () {
     const fin = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
     const finTxt = fin.getFullYear() + String(fin.getMonth() + 1).padStart(2, '0') + String(fin.getDate()).padStart(2, '0');
     const tareas = [];
+    let W = null;
+    try { W = await window.datosNocturnos('wikipedia.json'); } catch (e) { W = null; }
     Object.entries(ARTICULOS).forEach(([tema, a]) => Object.entries(a.idiomas).forEach(([l, t]) => {
       const u = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/' + l + '.wikipedia/all-access/user/' + encodeURIComponent(t) + '/monthly/20160701/' + finTxt;
-      tareas.push(json(u).then((j) => (j.items || []).map((it) => ({ mes: it.timestamp.slice(0, 4) + '-' + it.timestamp.slice(4, 6), tema, idioma: l, vistas: it.views })))
+      const clave = l + '|' + t;
+      tareas.push((W && Object.prototype.hasOwnProperty.call(W.datos, clave) ? Promise.resolve({ items: W.datos[clave] }) : json(u)).then((j) => (j.items || []).map((it) => ({ mes: it.timestamp.slice(0, 4) + '-' + it.timestamp.slice(4, 6), tema, idioma: l, vistas: it.views })))
         .catch((e) => { if (e.status === 404) return []; throw e; }));
     }));
     const partes = await Promise.all(tareas);
     const rows = partes.flat();
     if (rows.length < 300) throw new Error('serie incompleta');
     dash.load('wiki', rows);
-    estado.wiki = { modo: 'vivo', fecha: dd(new Date()) };
+    estado.wiki = { modo: 'vivo', fecha: W ? window.fechaCorta(W.generado) : dd(new Date()), nocturno: !!W };
   }
 
   function pintar() {
     document.querySelectorAll('[data-ext-estado]').forEach((el) => {
       const e = estado[el.dataset.extEstado];
-      el.textContent = e.modo === 'vivo' ? '● Leído en línea el ' + e.fecha : e.modo === 'cargando' ? 'Conectando…' : '○ Copia guardada del ' + e.fecha + ' (sin conexión con la fuente)';
+      el.textContent = e.modo === 'vivo' ? (e.nocturno ? '● Actualizado automáticamente el ' + e.fecha : '● Leído en línea el ' + e.fecha) : e.modo === 'cargando' ? 'Conectando…' : '○ Copia guardada del ' + e.fecha + ' (sin conexión con la fuente)';
       el.classList.toggle('vivo', e.modo === 'vivo');
     });
   }
@@ -2673,6 +2708,11 @@ window.EXPORTA = (function () {
   VIVO.pintarEstado();
   VIVO.iniciar();
   EXT.iniciar();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch((e) => console.warn('sw', e)); });
+}
 </script>
 </body>
 </html>
