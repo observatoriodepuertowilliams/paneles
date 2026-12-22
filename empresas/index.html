@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard turístico · Puerto Williams</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+/* VOICE: tablero institucional de consulta, sobrio, como los visores ArcGIS Dashboards del sector público
+   IDEA: panel de control oscuro con selectores arriba, indicadores grandes a la izquierda y el mapa como centro
+   PICTURE: el mapa de la comuna con los 32 puntos, que ocupa la mayor parte de la pantalla
+   COLOUR: fondo pizarra oscuro, paneles azul petróleo, cifras en blanco hielo; verde y terracota solo en los puntos
+   TYPE: Source Sans 3 liviana en cifras grandes, regular en rótulos; LAYOUT: cabecera + rejilla 1:3 + fila inferior de tres paneles */
+:root{color-scheme:dark;--bg:#041a3d;--panel:#072a5c;--edge:#1b4683;--ink:#ffffff;--mute:#c3d6ef;--big:#ffffff;--acc:#7cc4f2;--nat:#8cc63f;--cul:#f39200}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.logos{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;margin:6px 6px 0;padding:3px 22px;height:42px;border:1px solid var(--edge)}
+.logos img{height:30px;width:auto;display:block;object-fit:contain}
+.logos img.gore{height:36px}.logos img.rau{height:30px}
+@media (max-width:700px){.logos{height:auto;flex-wrap:wrap;justify-content:center;gap:12px}.logos img{height:34px}}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;border:1px solid var(--edge);background:var(--panel);margin:6px 6px 0}
+.logo{width:58px;display:grid;place-items:center;border-right:1px solid var(--edge)}
+.ttl{padding:6px 14px;display:flex;flex-direction:column;justify-content:center}
+.ttl h1{margin:0;font-weight:400;font-size:clamp(16px,1.6vw,20px);line-height:1.1;letter-spacing:.01em}
+.ttl p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.sels{display:flex;flex-wrap:wrap}
+.sel{border-left:1px solid var(--edge);padding:6px 12px;min-width:150px;display:flex;flex-direction:column;justify-content:center}
+.sel label{font-size:13px;color:var(--ink)}
+.sel select{font:14px "Source Sans 3",sans-serif;background:transparent;color:var(--mute);border:0;padding:2px 0;min-height:30px;cursor:pointer}
+.sel select option{background:var(--panel);color:var(--ink)}
+.sel select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(170px,.6fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;padding:6px;height:calc(100vh - 118px);min-height:640px}
+.card{background:var(--panel);border:1px solid var(--edge);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 10px;overflow:hidden}
+.card .h{font-size:13px;color:var(--ink);align-self:stretch;line-height:1.25}
+.card .n{font-weight:300;font-size:clamp(28px,3vw,38px);line-height:1.05;color:var(--big);margin:6px 0;font-variant-numeric:tabular-nums}
+.card .f{font-size:clamp(13px,1vw,14px);color:var(--big);font-weight:300}
+.card .s{font-size:13px;color:var(--mute)}
+#mapcard{grid-column:2;grid-row:1/3;position:relative;padding:0;border:1px solid var(--edge)}
+#map{position:absolute;inset:0;background:#b3d9e8}
+.leaflet-container{background:#b3d9e8;font:inherit}
+.leaflet-bar a{background:#072a5c;color:var(--ink);border-color:var(--edge)}
+.bottom{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.65fr);gap:6px}
+.bottom .card{min-height:100px}
+.info{align-items:flex-start;text-align:left;justify-content:flex-start;font-size:13px;line-height:1.35}
+.info p{margin:0 0 4px}.info a{color:var(--acc)}
+.bars{width:100%;max-width:420px;margin-top:6px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.bar i{display:block;height:10px;border-radius:2px}.bar .t{background:rgba(255,255,255,.2);border-radius:2px}
+.bar b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.tools{position:absolute;top:10px;right:10px;z-index:500;display:flex;flex-direction:column;gap:4px}
+.tools button{width:38px;height:38px;background:#072a5c;color:var(--ink);border:1px solid var(--edge);cursor:pointer;font:600 16px "Source Sans 3",sans-serif}
+.tools button[aria-pressed=true]{background:var(--acc);color:#041a3d}
+.lg{position:absolute;top:10px;right:56px;z-index:500;background:rgba(4,26,61,.97);border:1px solid var(--edge);padding:10px 12px;font-size:13px;line-height:1.8;display:none}
+.lg.on{display:block}.lg{text-align:left;max-height:calc(100% - 20px);overflow-y:auto;width:250px}.lg label{display:flex;align-items:center;gap:7px;cursor:pointer;line-height:1.5;margin:3px 0}.lg input{width:16px;height:16px;accent-color:#7cc4f2}.lt{font-weight:600;color:var(--acc);margin-bottom:2px}.sw{display:inline-block;width:14px;height:12px;border:1px solid}.ln{display:inline-block;width:18px;border-top:3px solid;vertical-align:middle;margin-right:7px}.ls{margin:8px 0 0;color:var(--mute);font-size:12px}.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid;margin-right:7px;vertical-align:-1px}
+.pop{position:absolute;left:10px;top:10px;bottom:10px;width:min(380px,calc(100% - 70px));z-index:600;background:rgba(4,26,61,.98);border:1px solid var(--edge);display:none;flex-direction:column}
+.pop.on{display:flex}
+.pop header{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--edge)}
+.pop h2{margin:0;font-size:18px;font-weight:600;line-height:1.2}
+.pop .cd{font-size:13px;color:var(--mute)}
+.pop .x{width:34px;height:34px;flex:none;background:transparent;border:1px solid var(--edge);color:var(--ink);cursor:pointer;font-size:18px}
+.pop .bd{overflow-y:auto;padding:10px 12px 14px}
+.pop table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6px}
+.pop td{border-bottom:1px solid var(--edge);padding:5px 4px;vertical-align:top}.pop td:first-child{color:var(--mute);width:42%}
+.pop h3{font-size:13px;color:var(--acc);font-weight:600;margin:12px 0 3px}
+.pop p,.pop ul{margin:0;font-size:14px}.pop ul{padding-left:18px}
+.lab{font:600 12px "Source Sans 3",sans-serif;color:#3a4540;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.lab.sea{font:italic 400 14px "Source Sans 3",sans-serif;color:#3f7d96;text-shadow:none}
+.leaflet-tooltip{background:#072a5c;color:var(--ink);border-color:var(--edge);font:14px "Source Sans 3",sans-serif}
+.leaflet-tooltip-top:before{border-top-color:var(--edge)}
+#mapcard.big{position:fixed;inset:0;z-index:2000;border:0;display:block}
+#mapcard .bigbar{display:none}
+#mapcard.big .bigbar{display:flex;position:absolute;left:0;right:0;top:0;height:48px;z-index:700;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:var(--panel);border-bottom:1px solid var(--edge);font-size:16px}
+#mapcard.big .bigbar button{min-height:36px;padding:0 14px;background:var(--acc);color:#041a3d;border:0;font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+#mapcard.big #map{top:48px}
+#mapcard.big .tools,#mapcard.big .lg{top:58px}
+#mapcard.big .pop{top:58px}
+body.nos{overflow:hidden}
+.attr{position:absolute;left:0;right:0;bottom:0;z-index:400;font-size:11px;color:#4a5550;background:rgba(255,255,255,.7);padding:2px 8px}
+@media(max-width:900px){.top{grid-template-columns:auto minmax(0,1fr)}.sels{grid-column:1/3;border-top:1px solid var(--edge)}.sel{flex:1 1 45%;border-left:0;border-right:1px solid var(--edge)}
+.grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;height:auto}#mapcard{grid-column:1/3;grid-row:auto;height:62vh;min-height:380px;order:-1}.bottom{grid-template-columns:1fr}.bottom .card{min-height:0}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}#mapcard{grid-column:1}.sel{flex-basis:100%}}
+
+.logos{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;margin:6px 6px 0;padding:3px 18px;height:42px;border:1px solid var(--edge)}.logos .g{display:flex;align-items:center;gap:26px}.logos img{height:30px;width:auto;display:block}.logos img.mts{height:32px}.logos img.muni{height:34px}
+@media (max-width:700px){.logos{height:auto;flex-wrap:wrap;justify-content:center;gap:12px}.logos img{height:24px}}
+.lab.cty{font:600 13px "Source Sans 3",sans-serif;color:#33413a}
+.lab.big2{font:600 12px "Source Sans 3",sans-serif;letter-spacing:.12em;color:#6d6a5c;text-shadow:none}
+.k3{display:flex;gap:16px;justify-content:center;align-items:flex-end;margin:6px 0}.k3 div{text-align:center}.k3 b{display:block;font-weight:300;font-size:clamp(26px,2.6vw,34px);line-height:1.05;color:var(--big)}.k3 span{font-size:12px;color:var(--mute)}
+
+.tabs{display:flex;gap:4px;margin:6px 6px 0;border-bottom:2px solid var(--acc)}
+.tabs button{background:var(--panel);color:var(--mute);border:1px solid var(--edge);border-bottom:0;padding:7px 16px;font:600 14px "Source Sans 3",sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:#041a3d}
+.tabs button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.grid{height:calc(100vh - 156px)!important}
+.ysel{background:var(--bg);color:var(--ink);border:1px solid var(--edge);font:600 13px "Source Sans 3",sans-serif;padding:4px 6px;width:100%}
+.vt{display:flex;gap:3px;margin:9px 0 2px}.vt button{flex:1;background:transparent;border:1px solid var(--edge);color:var(--mute);font:600 12px "Source Sans 3",sans-serif;padding:5px 4px;cursor:pointer}
+.cw{position:relative}
+
+#t4{display:none;grid-template-columns:minmax(230px,.8fr) minmax(0,1.25fr) minmax(0,1.6fr);grid-template-rows:auto minmax(0,1fr);gap:6px;padding:6px;height:calc(100vh - 156px);min-height:640px}
+body.tab4 .grid{display:none}body.tab4 #t4{display:grid}body.tab4 .sels{visibility:hidden}
+#t4 .card{justify-content:flex-start}#t4 .kp{display:flex;flex-direction:column;gap:6px;grid-row:1/3;min-height:0}#t4 .kp .card{flex:1 1 0;justify-content:center;min-height:0}#t4 .kp .card.ctl{flex:0 0 auto;align-items:stretch;text-align:left}
+#t4 .kp .n{font-size:clamp(24px,2.4vw,32px);margin:3px 0}
+#emapc{grid-row:1/3;position:relative;padding:0;overflow:hidden}#emap{position:absolute;inset:0;background:#d6ebf3}
+#eevo,#ecomp{align-items:stretch;text-align:left}#ecomp{overflow:auto}
+#t4 .ct{font-size:13px;color:var(--acc);font-weight:600;margin:0 0 4px}
+.cbar{display:grid;grid-template-columns:200px minmax(0,1fr) 46px 52px;gap:6px;align-items:center;font-size:12.5px;margin:3px 0}
+.cbar i{display:block;height:10px;border-radius:1px}.cbar b{text-align:right;font-variant-numeric:tabular-nums}.cbar em{font-style:normal;text-align:right;color:var(--mute);font-size:11.5px}
+#t4 .vt button[aria-pressed=true]{background:#8ecbf0;border-color:#8ecbf0;color:#041a3d}
+.ett{display:none;position:absolute;background:rgba(4,26,61,.97);border:1px solid #8ecbf0;padding:6px 9px;font-size:12.5px;pointer-events:none;white-space:nowrap;z-index:5}.ett i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.clab{background:none;border:0}.clab span{display:inline-block;white-space:nowrap;font:600 11.5px "Source Sans 3",sans-serif;color:#1d2b3a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;transform:translate(-50%,-50%)}
+.lgm{position:absolute;right:10px;bottom:28px;z-index:500;background:rgba(4,26,61,.94);border:1px solid var(--edge);padding:8px 10px;font-size:12px;color:var(--ink)}.lgm #elgb{display:block}.lgm #elgb div{display:flex;align-items:center;gap:7px;margin:2px 0}.lgm i{width:22px;height:12px;border:1px solid rgba(0,0,0,.3);display:inline-block}
+.esel label{display:block;font-size:12px;color:var(--mute);margin:4px 0 2px}
+
+#t5{display:none;grid-template-columns:minmax(230px,.75fr) minmax(0,1.45fr) minmax(0,1.6fr);gap:6px;padding:6px;height:calc(100vh - 156px);min-height:640px}
+body.tab5 .grid{display:none}body.tab5 #t5{display:grid}body.tab5 .sels{visibility:hidden}
+#t5 .kp{display:flex;flex-direction:column;gap:6px;min-height:0}#t5 .kp .card{flex:1 1 0;justify-content:center;min-height:0}#t5 .kp .card.ctl{flex:0 0 auto;align-items:stretch;text-align:left}
+#t5 .kp .n{font-size:clamp(24px,2.4vw,32px);margin:3px 0}
+#pbar,#plist{align-items:stretch;text-align:left;justify-content:flex-start;overflow:auto}
+#t5 .ct{font-size:13px;color:var(--acc);font-weight:600;margin:0 0 6px}
+.pb{display:grid;grid-template-columns:minmax(120px,190px) 1fr 34px;gap:8px;align-items:center;margin:5px 0;font-size:13px;cursor:pointer;background:none;border:0;color:var(--ink);text-align:left;padding:2px 3px;width:100%}
+.pb:hover,.pb.on{background:rgba(124,196,242,.14)}.pb .tr{display:flex;height:14px;background:rgba(255,255,255,.06)}.pb .tr s{display:block;height:100%;text-decoration:none}.pb b{text-align:right;font-weight:600}
+.plg{display:flex;gap:14px;font-size:12px;color:var(--mute);margin:2px 0 8px}.plg i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-2px}
+#pq{background:var(--bg);color:var(--ink);border:1px solid var(--edge);font:13px "Source Sans 3",sans-serif;padding:5px 7px;width:100%;margin-bottom:6px}
+#ptab{width:100%;border-collapse:collapse;font-size:12.5px}#ptab th{position:sticky;top:0;background:var(--panel);color:var(--mute);font-weight:600;text-align:left;padding:4px 5px;border-bottom:1px solid var(--edge)}
+#ptab td{padding:4px 5px;border-bottom:1px solid rgba(124,196,242,.12);vertical-align:top}#ptab td a{color:var(--acc);display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vg{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:9px;white-space:nowrap}.vg.vy{background:#3fa66b;color:#fff}.vg.vn{background:rgba(255,255,255,.14);color:var(--mute)}
+.pcl{display:grid;grid-template-columns:1fr 34px 34px;gap:4px;font-size:12px;margin:2px 0}.pcl b{text-align:right;font-weight:400}
+#tb1,.grid,.sels{display:none!important}#emapc{display:none!important}#t4{grid-template-columns:minmax(230px,.8fr) minmax(0,2.9fr)!important;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)!important}#eevo,#ecomp{grid-column:2!important;min-height:0}#eevo{grid-row:1!important;justify-content:flex-start!important}#ecomp{grid-row:2!important}.logos{justify-content:flex-end!important}.logos .g{width:100%;justify-content:space-between}
+
+.pmid{display:flex;flex-direction:column;gap:6px;min-height:0}#pevo{flex:0 0 auto;align-items:stretch;text-align:left;justify-content:flex-start}#pmat{flex:1 1 auto;align-items:stretch;text-align:left;justify-content:flex-start;overflow:auto;min-height:0}
+#pY{margin:2px 0 6px}#pY button[aria-pressed=true],#pM button[aria-pressed=true]{background:var(--acc);color:#041a3d}#pM{margin:0 0 8px}
+#pmtab{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}#pmtab th:first-child{width:44%}#pmtab th:last-child{width:9%}#pmtab th{color:var(--mute);font-weight:600;text-align:right;padding:3px 5px;border-bottom:1px solid var(--edge)}#pmtab th:first-child{text-align:left}
+#pmtab td{padding:3px 5px;text-align:right;border-bottom:1px solid rgba(124,196,242,.1)}#pmtab td:first-child{text-align:left}#pmtab tr.r{cursor:pointer}#pmtab tr.r:hover,#pmtab tr.on{background:rgba(124,196,242,.14)}
+#pmtab td.yc{position:relative}#pmtab td.yc span{position:relative;z-index:1}#pmtab td.yc i{position:absolute;left:0;top:3px;bottom:3px;background:rgba(63,166,107,.35)}#pmtab td.cur{outline:1px solid var(--acc);outline-offset:-1px}
+#pmtab tfoot td{font-weight:600;border-top:1px solid var(--edge)}.up{color:#7ddc9c}.dn{color:#f29e8e}
+</style></head><body>
+<div class="logos" role="group" aria-label="Instituciones participantes"><div class="g"><img class="uss" src="logos/uss.png" alt="Universidad San Sebastián, Vinculación con el Medio"><img class="mts" src="logos/mts.png" alt="Más Turismo Sostenible, Programa Territorial Hito"></div></div>
+<div class="top"><div class="logo" aria-hidden="true"><svg width="30" height="38" viewBox="0 0 30 38"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25 15 37 15 37s14-12 14-22.1C29 7.2 22.7 1 15 1z" fill="#7cc4f2"/><circle cx="15" cy="14.5" r="5.5" fill="#072a5c"/></svg></div>
+<div class="ttl"><h1>DASHBOARD TURÍSTICO · PUERTO WILLIAMS</h1><p>Comuna de Cabo de Hornos · Región de Magallanes y de la Antártica Chilena · SERNATUR · SII</p></div>
+<div class="sels">
+<div class="sel"><label for="sK">Seleccione categoría</label><select id="sK"><option value="">Todas</option><option>Natural</option><option>Cultural</option></select></div>
+<div class="sel"><label for="sJ">Jerarquía</label><select id="sJ"><option value="">Todas</option><option>Internacional</option><option>Nacional</option><option>Regional</option></select></div>
+<div class="sel"><label for="sU">Uso turístico</label><select id="sU"><option value="">Todos</option><option>Actual</option><option>Potencial</option></select></div>
+<div class="sel"><label for="sZ">Seleccione sector</label><select id="sZ"><option value="">Toda la comuna</option></select></div>
+</div></div>
+<div class="tabs" role="tablist" aria-label="Secciones del dashboard"><button role="tab" id="tb1" aria-selected="true" aria-controls="t1">Atractivos turísticos</button><button role="tab" id="tb4" aria-selected="false" aria-controls="t4">Empresas turísticas (SII)</button><button role="tab" id="tb5" aria-selected="false" aria-controls="t5">Prestadores turísticos (SERNATUR)</button></div>
+<div class="grid" id="t1" role="tabpanel" aria-labelledby="tb1">
+<div class="card"><div class="h">Total de atractivos turísticos catastrados</div><div class="n" id="kTot">36</div><div class="f">Fichas del catastro</div></div>
+<div class="card"><div class="h">Porcentaje con uso turístico actual</div><div class="n" id="kEst">–</div><div class="s" id="kEstS"></div></div>
+<div class="card" id="mapcard"><div class="bigbar"><span>Mapa ampliado · Atractivos turísticos de Cabo de Hornos</span><button id="bClose">Cerrar  ✕</button></div><div id="map" role="region" aria-label="Mapa de la comuna de Cabo de Hornos"></div>
+<div class="tools"><button id="bLg" aria-pressed="false" aria-label="Capas y leyenda" title="Capas y leyenda">≡</button><button id="bHome" aria-label="Ver toda la comuna" title="Ver toda la comuna">⌂</button><button id="bBig" aria-pressed="false" aria-label="Ampliar mapa" title="Ampliar mapa">⤢</button></div>
+<div class="lg" id="lg"><div class="lt">Capas del mapa base</div>
+<label><input type="checkbox" data-l="rel" checked><span class="sw" style="background:linear-gradient(90deg,#74af68,#e8de96,#c49660,#fff);border-color:#999"></span>Relieve (modelo digital de elevación)</label>
+<label><input type="checkbox" data-l="ap" checked><span class="sw" style="background:#3a9d4f;border-color:#1b6b2f"></span>Áreas protegidas (SBAP)</label>
+<label><input type="checkbox" data-l="vial" checked><span class="ln" style="border-color:#c0392b"></span>Red vial (MOP)</label>
+<label><input type="checkbox" data-l="lim" checked><span class="ln" style="border-color:#7d8c6a"></span>Límite comunal</label>
+<div class="lt" style="margin-top:8px">Altitud (m s. n. m.)</div><div style="height:10px;background:linear-gradient(90deg,#74af68 0%,#96c476 6%,#c8d68c 12%,#e8de96 20%,#debe78 30%,#c49660 42%,#aa7856 55%,#beaaa0 70%,#f0f0f0 85%,#fff 100%);border:1px solid #888"></div><div style="display:flex;justify-content:space-between;font-size:11px"><span>0</span><span>700</span><span>1.400</span><span>2.400</span></div>
+<div class="lt" style="margin-top:8px">Atractivos por jerarquía</div>
+<div><i style="width:18px;height:18px;background:var(--nat);border-color:#fff"></i>Internacional</div><div><i style="width:15px;height:15px;background:var(--nat);border-color:#fff"></i>Nacional</div><div><i style="width:11px;height:11px;background:var(--nat);border-color:#fff"></i>Regional</div>
+<div class="lt" style="margin-top:8px">Categoría y uso</div>
+<div><i style="background:#2e8b57;border-color:#2e8b57"></i>Natural, uso actual</div><div><i style="background:#d0602e;border-color:#d0602e"></i>Cultural, uso actual</div><div><i style="background:#fff;border-color:#2e8b57"></i>Uso potencial (borde)</div>
+<p class="ls" id="lstat">Cargando capas…</p></div>
+<div class="pop" id="pop" aria-live="polite"></div>
+<div class="attr">Relieve: AWS Terrain Tiles (SRTM/GMTED) · Capas: comunas (BCN) · Argentina (Esri World Countries) · Áreas protegidas (SBAP/SINAP) · Red vial (Dirección de Vialidad MOP) · Atractivos: SERNATUR</div></div>
+<div class="bottom">
+<div class="card info"><p><b>Fuente:</b> Catastro de Atractivos Turísticos de SERNATUR, comuna de Cabo de Hornos (36 registros).</p><p>Clic en un punto para ver su ficha; los selectores filtran mapa e indicadores. Tamaño del punto según jerarquía.</p></div>
+<div class="card"><div class="h">Atractivos según jerarquía</div><div class="k3"><div><b id="kI">–</b><span>internacional</span></div><div><b id="kN">–</b><span>nacional</span></div><div><b id="kR">–</b><span>regional</span></div></div></div>
+<div class="card"><div class="h">Distribución por categoría</div><div class="bars" id="bars"></div><div class="f" id="kZ" style="margin-top:4px">Toda la comuna</div></div>
+</div></div>
+<div id="t5" role="tabpanel" aria-labelledby="tb5">
+<div class="kp">
+<div class="card ctl esel"><label>Año del registro</label><div class="vt" id="pY" role="group" aria-label="Año del registro"></div>
+<label for="pT">Tipo de servicio</label><select id="pT" class="ysel"><option value="">Todos los servicios</option></select>
+<label for="pV">Vigencia</label><select id="pV" class="ysel"><option value="">Todos los registros</option><option value="1">Vigentes</option><option value="0">No vigentes</option></select></div>
+<div class="card"><div class="h" id="pk1h">Registros de prestadores</div><div class="n" id="pk1">–</div><div class="s" id="pk1s"></div></div>
+<div class="card"><div class="h">Registros vigentes</div><div class="n" id="pk2">–</div><div class="s" id="pk2s"></div></div>
+<div class="card"><div class="h">Variación de registros vigentes</div><div class="n" id="pk3">–</div><div class="s" id="pk3s"></div></div>
+<div class="card" style="flex:0 0 auto"><div class="f" style="text-align:left;font-size:12px;color:var(--mute)"><b>Fuente:</b> Registro Nacional de Prestadores de Servicios Turísticos, SERNATUR: cortes oct. 2023, oct. 2024 y nov. 2025 (registros de la comuna de Cabo de Hornos) y registro comunal 2026. Cada registro es un servicio inscrito: un prestador puede tener varios.</div></div>
+</div>
+<div class="pmid"><div class="card" id="pevo"><div class="ct">Evolución de registros 2023–2026</div><div class="plg"><span><i style="background:#8a97a8"></i>Total de registros</span><span><i style="background:#3fa66b"></i>Vigentes</span></div><div id="pevs"></div></div>
+<div class="card" id="pmat"><div class="ct" id="pmt">Registros por tipo de servicio y año</div><div class="vt" id="pM" role="group" aria-label="Medida"><button data-m="v" aria-pressed="true">Vigentes</button><button data-m="t" aria-pressed="false">Total de registros</button></div><table id="pmtab"></table><div class="f" style="font-size:11.5px;color:var(--mute);margin-top:6px">Clic en una fila para filtrar por tipo de servicio. Δ: diferencia entre 2023 y 2026.</div></div></div>
+<div class="card" id="plist"><div class="ct" id="plt">Listado de prestadores</div><input id="pq" type="search" placeholder="Buscar por nombre o clase…" aria-label="Buscar prestador"><table id="ptab"><thead><tr><th>Nombre comercial</th><th>Servicio · clase</th><th>Sitio web</th><th>Vigencia</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div id="t4" role="tabpanel" aria-labelledby="tb4">
+<div class="kp">
+<div class="card ctl esel"><label for="eT">Territorio</label><select id="eT" class="ysel"><option value="C">Comuna de Cabo de Hornos</option><option value="R">Región de Magallanes</option></select>
+<label for="eY">Año</label><select id="eY" class="ysel"></select><label for="eA">Actividad</label><select id="eA" class="ysel"><option value="">Todas las ACT</option></select></div>
+<div class="card"><div class="h">Número de empresas ACT</div><div class="n" id="ek1">–</div><div class="s" id="ek1s"></div></div>
+<div class="card"><div class="h">Variación anual</div><div class="n" id="ek2">–</div><div class="s" id="ek2s"></div></div>
+<div class="card"><div class="h">Crecimiento promedio anual desde 2005 (TCAC)</div><div class="n" id="ek3">–</div><div class="s" id="ek3s"></div></div>
+<div class="card"><div class="h">Peso de Cabo de Hornos en la región</div><div class="n" id="ek4">–</div><div class="s" id="ek4s"></div></div>
+</div>
+<div class="card" id="emapc"><div id="emap" role="region" aria-label="Mapa de comunas de la Región de Magallanes"></div>
+<div class="lgm"><div style="font-weight:600;color:var(--acc)" id="elgt">Empresas ACT</div><div id="elgb"></div></div>
+<div class="attr">Límites comunales: BCN · Datos: Servicio de Impuestos Internos (SII), elaboración propia</div></div>
+<div class="card" id="eevo"><div class="ct" id="eevot">Evolución</div><div class="vt" id="eevov"><button data-v="n" aria-pressed="true">Número de empresas</button><button data-v="i" aria-pressed="false">Índice 2015 = 100 (comuna vs. región)</button></div><div class="cw" id="eevoc"></div></div>
+<div class="card" id="ecomp"><div class="ct" id="ecompt">Composición por actividad</div><div id="ebars"></div>
+<p class="note" style="font-size:11.5px;color:var(--mute);margin-top:6px">Empresas de Actividades Características del Turismo (ACT), SII, 2005–2024. Barras: número de empresas del año elegido y participación en el total del territorio. Para Cabo de Hornos, «Segundos hogares y multipropiedad» no viene en el archivo y se calcula como diferencia entre el total comunal y la suma de las demás actividades.</p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>{
+const P=[{"c":"R120183","n":"Paso Goree","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Fiordo o canal","j":"Regional","u":"Potencial","e":"Buena","l":"Isla Navarino","di":"55 km de Puerto Williams","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional","es":"Todo el año","ur":"Puerto Williams","dcr":350,"dcc":55,"d":"Paso localizado entre la isla Navarino e isla Lennox, área estratégica para la navegación hacia el Cabo de Hornos.","x":["El nombre de la comuna tiene un doble espacio en la base de datos («CABO DE  HORNOS»); se corrigió en la ficha.","El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador."],"z":"Isla Navarino","lat":-55.33746,"lon":-67.44644},{"c":"R120012","n":"Bahía Oglander","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Bahía o caleta","j":"Regional","u":"Potencial","e":"Buena","l":"Bahía Oglander","di":"","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional","es":"Todo el año","ur":"Villa Cameron","dcr":516,"dcc":200,"d":"Al sur de Tierra del Fuego, destaca por su imponente belleza escénica y observación de flora y fauna, presentando un gran potencial para la navegación.","x":["Campos sin información: dirección o referencia de ubicación.","El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador."],"z":"Islas del Beagle y Paso Picton","lat":-55.15428,"lon":-66.92311},{"c":"R120016","n":"Bahía Yendegaia","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Bahía o caleta","j":"Nacional","u":"Actual","e":"Buena","l":"Bahía Yendegaia","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"Todo el año","ur":"","dcr":0,"dcc":0,"d":"Bahía Yendegaia, donde se encuentra la primera estancia de Tierra del Fuego chilena. Se pueden observar los Conchales Habitacionales de los Indios Yaganes. Visitar el área de la antigua estancia y hacer una caminata hasta un mirador.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, localidad urbana más cercana, servicios.","La distancia al centro regional y al centro comunal figura como 0 km, lo que no es coherente con la ubicación del atractivo; revisar si corresponde a un dato faltante."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.86126,"lon":-68.75686},{"c":"R120017","n":"Cabo de Hornos","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Península, cabo o punta","j":"Internacional","u":"Actual","e":"Buena","l":"Parque Nacional Cabo de Hornos","di":"A 150 km al sur de Puerto Williams","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional, internacional","es":"Todo el año","ur":"Puerto Williams","dcr":300,"dcc":150,"d":"El cabo de Hornos es el punto más austral de la tierra asociada tradicionalmente a Sudamérica. Se ubica en la costa de la isla de Hornos, la cual es parte de las Islas Wollaston en el extremo meridional del archipiélago de Tierra del Fuego.","x":["El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador."],"z":"Cabo de Hornos y archipiélagos australes","lat":-55.98022,"lon":-67.28867},{"c":"R120023","n":"Canal Beagle","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Fiordo o canal","j":"Nacional","u":"Actual","e":"Buena","l":"Navarino","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":340,"dcc":60,"d":"En abril de 1830, estando el HMS Beagle fondeado en bahía Orange, su comandante Robert Fitz Roy envió al oficial de navegación teniente M. Murray a inspeccionar la parte norte de bahía Nassau; este descubrió un estrecho paso.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, servicios."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.8588,"lon":-69.84202},{"c":"R120040","n":"Casa Stirling (MH)","k":"Cultural","cat":"Realizaciones técnicas, científicas o artísticas contemporáneas y culturales históricas","ti":"Obras de arte y técnica","su":"Arquitectura","j":"Regional","u":"Actual","e":"Regular","l":"Puerto Williams","di":"Aragay 01, Puerto Williams","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional","es":"Todo el año","ur":"Puerto Williams","dcr":400,"dcc":0,"d":"Declarada Monumento Histórico D.S.121 del 12/02/2003. La casa Stirling es una de las piezas arquitectónicas más importantes de la zona austral de Magallanes y la edificación más antigua de Tierra del Fuego.","x":["Campos sin información: teléfono de contacto, servicios.","Monumento Histórico: la puesta en valor turística debe coordinarse con el Consejo de Monumentos Nacionales."],"z":"Puerto Williams y entorno","lat":-54.93512,"lon":-67.61243},{"c":"R120044","n":"Cementerio de Mejillones (MH)","k":"Cultural","cat":"Museos, manifestaciones culturales y lugares de interés histórico o cultural","ti":"Lugar o sitio histórico","su":"Lugar o sitio histórico","j":"Nacional","u":"Actual","e":"Buena","l":"Isla Navarino","di":"A 20 km al oeste de Puerto Williams","te":"(61) 621011","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":400,"dcc":20,"d":"Declarado Monumento Histórico D.S. 556 del 10/06/1976. Cementerio Yagán ubicado en la bahía de Mejillones. En este sector habitó el pueblo yagán hace más de seis mil años y su legado es de real importancia.","x":["Monumento Histórico: la puesta en valor turística debe coordinarse con el Consejo de Monumentos Nacionales."],"z":"Puerto Williams y entorno","lat":-54.90432,"lon":-67.98982},{"c":"R120052","n":"Cerro Bandera","k":"Natural","cat":"Sitios naturales","ti":"Montaña","su":"Cerro","j":"Internacional","u":"Actual","e":"Buena","l":"Isla Navarino","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional, internacional","es":"Todo el año","ur":"Puerto Williams","dcr":300,"dcc":0,"d":"Existe un sendero guiado, el inicio del recorrido se localiza en la cascada Róbalo, comenzando a una altura de 80 msnm, el recorrido avanza hasta la cima del cerro Bandera (590 m.s.n.m). Durante el trayecto de 2,8 kilómetros.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, servicios.","La distancia al centro comunal figura como 0 km, lo que no es coherente con la ubicación del atractivo; revisar si corresponde a un dato faltante."],"z":"Puerto Williams y entorno","lat":-54.93285,"lon":-67.84527},{"c":"R120101","n":"Glaciar Darwin","k":"Natural","cat":"Sitios naturales","ti":"Montaña","su":"Glaciar o ventisquero","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Alberto de Agostini","di":"","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Villa Cameron","dcr":180,"dcc":200,"d":"Localizado al sur de Tierra del Fuego, corresponde a los glaciares de la cordillera Darwin, su acceso es solo vía marítima, tanto desde Porvenir como de Punta Arenas.","x":["Campos sin información: dirección o referencia de ubicación.","El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador.","La descripción menciona acceso desde Porvenir o Punta Arenas, mientras la localidad urbana más cercana registrada es Villa Cameron; precisar puertos de salida y operadores."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.7166,"lon":-69.53123},{"c":"R120108","n":"Isla Deceit","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Isla o archipiélago","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Cabo de Hornos","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"Todo el año","ur":"","dcr":300,"dcc":150,"d":"Pertenece al grupo de las Islas Hermite, que forman parte del gran archipiélago de Tierra del Fuego. Isla Deceit se extiende al sur-este por el cabo Deceit y termina en una serie de islotes y acantilados llamados los islotes Deceit.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, localidad urbana más cercana, servicios."],"z":"Cabo de Hornos y archipiélagos australes","lat":-55.93147,"lon":-67.29024},{"c":"R120110","n":"Isla Hermite","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Isla o archipiélago","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Cabo de Hornos","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"Todo el año","ur":"","dcr":300,"dcc":150,"d":"Es la isla principal del grupo de las Islas Hermite, situada en el extremo noroeste del grupo. Fueron nombradas en honor del almirante neerlandés Jacques L'Hermite (1582-1624). La isla Hermite está separada de la isla Herschel.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, localidad urbana más cercana, servicios."],"z":"Cabo de Hornos y archipiélagos australes","lat":-55.85218,"lon":-67.8356},{"c":"R120111","n":"Isla Lennox","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Isla o archipiélago","j":"Nacional","u":"Potencial","e":"Buena","l":"Navarino","di":"60 km al sureste de la Isla Navarino","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":360,"dcc":0,"d":"Picton, Nueva y Lennox, también conocidas como islas del Beagle, son tres islas que junto con varios islotes conforman un archipiélago ubicado al este de la isla Navarino, en el extremo oriental del canal Beagle. Isla Lennox: 171,5 km².","x":["La distancia al centro comunal figura como 0 km, lo que no es coherente con la ubicación del atractivo; revisar si corresponde a un dato faltante.","El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador.","Jerarquía nacional con uso turístico potencial: es un atractivo prioritario para definir condiciones de acceso y operación (navegación, guiado, regulación).","La descripción es común a las islas Picton, Nueva y Lennox; conviene agregar atributos propios de esta isla."],"z":"Islas del Beagle y Paso Picton","lat":-55.29032,"lon":-66.96357},{"c":"R120115","n":"Isla Nueva","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Isla o archipiélago","j":"Nacional","u":"Potencial","e":"Buena","l":"Navarino","di":"80 km al sureste de la Isla Navarino","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":380,"dcc":0,"d":"Picton, Nueva y Lennox, también conocidas como islas del Beagle, son tres islas que junto con varios islotes conforman un archipiélago ubicado al este de la isla Navarino, en el extremo oriental del canal Beagle. Isla Nueva: 120 km².","x":["La distancia al centro comunal figura como 0 km, lo que no es coherente con la ubicación del atractivo; revisar si corresponde a un dato faltante.","El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador.","Jerarquía nacional con uso turístico potencial: es un atractivo prioritario para definir condiciones de acceso y operación (navegación, guiado, regulación).","La descripción es común a las islas Picton, Nueva y Lennox; conviene agregar atributos propios de esta isla."],"z":"Islas del Beagle y Paso Picton","lat":-55.22939,"lon":-66.5735},{"c":"R120116","n":"Isla Picton","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Isla o archipiélago","j":"Nacional","u":"Potencial","e":"Buena","l":"Navarino","di":"A 60 km al este de Puerto Williams","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":340,"dcc":60,"d":"Picton, Nueva y Lennox, también conocidas como islas del Beagle, son tres islas que junto con varios islotes conforman un archipiélago ubicado al este de la isla Navarino, en el extremo oriental del canal Beagle. Isla Picton: 105 km².","x":["El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador.","Jerarquía nacional con uso turístico potencial: es un atractivo prioritario para definir condiciones de acceso y operación (navegación, guiado, regulación).","La descripción es común a las islas Picton, Nueva y Lennox; conviene agregar atributos propios de esta isla."],"z":"Islas del Beagle y Paso Picton","lat":-55.04294,"lon":-66.92046},{"c":"R120117","n":"Islas Wollaston","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Isla o archipiélago","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Cabo de Hornos","di":"A 90 km de Puerto Williams","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":380,"dcc":90,"d":"Las islas Wollaston son un pequeño grupo de islas del gran archipiélago de Tierra del Fuego. Están dentro del Parque Nacional Cabo de Hornos. El grupo incluye las siguientes islas: Wollaston, Freycinet, Bayly, Grevy y varios islotes.","x":["El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador."],"z":"Cabo de Hornos y archipiélagos australes","lat":-55.60198,"lon":-67.4144},{"c":"R120125","n":"Lago Escondido","k":"Natural","cat":"Sitios naturales","ti":"Cuerpos y cursos de agua","su":"Lago y laguna","j":"Regional","u":"Actual","e":"Buena","l":"Timaukel","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional","es":"Todo el año","ur":"","dcr":100,"dcc":70,"d":"","x":["La descripción está vacía en el catastro: es prioritario completarla con ubicación, atributos principales, actividades posibles y forma de acceso.","Campos sin información: dirección o referencia de ubicación, teléfono de contacto, localidad urbana más cercana, servicios.","La localidad registrada (Timaukel) corresponde a otra comuna (provincia de Tierra del Fuego); verificar la localidad o la pertenencia del atractivo a Cabo de Hornos."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.63594,"lon":-68.65166},{"c":"R120129","n":"Lago Navarino","k":"Natural","cat":"Sitios naturales","ti":"Cuerpos y cursos de agua","su":"Lago y laguna","j":"Nacional","u":"Actual","e":"Buena","l":"Lago Navarino","di":"A 30 km al sur de Puerto Williams","te":"(61) 621011","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":300,"dcc":30,"d":"Uno de los mejores lagos para la pesca, está ubicado en el llano centro-oriental de la isla Navarino, es el cuerpo de agua más austral de América, en sus aguas habita la trucha salmonidea.","x":["Ficha completa; sin observaciones relevantes."],"z":"Isla Navarino","lat":-55.10027,"lon":-67.30374},{"c":"R120140","n":"Lago Windhond","k":"Natural","cat":"Sitios naturales","ti":"Cuerpos y cursos de agua","su":"Lago y laguna","j":"Regional","u":"Actual","e":"Buena","l":"Isla Navarino","di":"A 20 km al sur de Puerto Williams","te":"(61) 621011","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional","es":"Todo el año","ur":"Puerto Williams","dcr":300,"dcc":20,"d":"Extenso lago del sector sur de la isla Navarino, con abundante recurso para la pesca deportiva, se accede al atractivo por medio de un sendero desde Puerto Williams.","x":["Ficha completa; sin observaciones relevantes."],"z":"Isla Navarino","lat":-55.13213,"lon":-67.58925},{"c":"R120153","n":"Monte Darwin","k":"Natural","cat":"Sitios naturales","ti":"Montaña","su":"Alta montaña y cordillera","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Alberto de Agostini","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"Todo el año","ur":"","dcr":190,"dcc":150,"d":"El monte Darwin es la cumbre más alta de la Isla Grande de Tierra del Fuego, con 2.488 metros. Forma parte de un brazo meridional de la cordillera de los Andes, la Cordillera Darwin, justo al norte del canal Beagle.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, localidad urbana más cercana, servicios."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.66565,"lon":-69.59216},{"c":"R120165","n":"Museo Martín Gusinde","k":"Cultural","cat":"Museos, manifestaciones culturales y lugares de interés histórico o cultural","ti":"Museo y sala de exposición museográfica","su":"Museo","j":"Nacional","u":"Actual","e":"Buena","l":"Puerto Williams","di":"Aragay con Gusinde, Puerto Williams","te":"(61) 621043","pr":"Pública","ad":"Pública","sv":"Agua potable, electricidad","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":400,"dcc":0,"d":"Gracias al interés de distintas personas e instituciones, preocupadas de la difusión y conservación patrimonial de la isla Navarino, se funda en 1975 el Museo Martín Gusinde. El Museo fue bautizado como “Martín Gusinde”.","x":["Ficha completa; sin observaciones relevantes."],"z":"Puerto Williams y entorno","lat":-54.93498,"lon":-67.61301},{"c":"R120174","n":"Parque Etnobotánico Omora","k":"Natural","cat":"Sitios naturales","ti":"Área protegida y lugares de observación de flora y fauna","su":"Lugar de observación de flora y fauna","j":"Internacional","u":"Actual","e":"Buena","l":"Isla Navarino","di":"A 3 km al oeste de Puerto Williams","te":"","pr":"Privada","ad":"Privada","sv":"","m":"Local, regional, nacional, internacional","es":"Todo el año","ur":"Puerto Williams","dcr":300,"dcc":3,"d":"Dentro del parque se encuentran los hábitat principales de la región: bosques de Coigüe, Lenga y Ñirre, turbas de sphagnum, humedales de castor y zonas alpinas. Los senderos están señalizados con carteles que describen las características biológi","x":["La descripción aparece cortada (el campo de origen está limitado en caracteres): conviene completarla en la versión final de la ficha.","Campos sin información: teléfono de contacto, servicios."],"z":"Puerto Williams y entorno","lat":-54.93548,"lon":-67.61485},{"c":"R120177","n":"Parque Nacional Cabo de Hornos","k":"Natural","cat":"Sitios naturales","ti":"Área protegida y lugares de observación de flora y fauna","su":"Área silvestre protegida del estado (aspe)","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Cabo de Hornos","di":"","te":"(61) 238875","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"","dcr":400,"dcc":120,"d":"Se ubica en Tierra del Fuego, en los archipiélagos de las islas Wollaston y de las islas Hermite. La superficie del parque es de 631 km². La cima más alta del parque se encuentra en la Isla Wollaston, es el Monte Hyde, de 670 m.s.n.m.","x":["Campos sin información: dirección o referencia de ubicación, localidad urbana más cercana.","La localidad estaba escrita «Parque Nacional Cabo de Horno»; se corrigió a «Cabo de Hornos»."],"z":"Cabo de Hornos y archipiélagos australes","lat":-55.7045,"lon":-67.4829},{"c":"R120185","n":"Paso Picton","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Canal","j":"Nacional","u":"Actual","e":"Buena","l":"Navarino","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"Todo el año","ur":"","dcr":340,"dcc":60,"d":"Es uno de los canales patagónicos secundarios de la Patagonia chilena. El canal comienza por el norte entre el extremo NW de la península Wharton y la rompiente Stortebecker. Su extremo sur está entre la isla Memphis y la punta Sakkarah.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, localidad urbana más cercana, servicios."],"z":"Islas del Beagle y Paso Picton","lat":-55.09556,"lon":-67.00282},{"c":"R120187","n":"Picacho Dientes de Navarino","k":"Natural","cat":"Sitios naturales","ti":"Montaña","su":"Alta montaña y cordillera","j":"Nacional","u":"Actual","e":"Buena","l":"Isla Navarino","di":"","te":"(61) 621011","pr":"Pública","ad":"Pública","sv":"Agua potable, electricidad","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":300,"dcc":0,"d":"Cordón montañoso formado por cuernos de granito rosado que dominan gran parte de la isla, rodeado de lagunas congeladas, picachos nevados, taludes de rocas y portezuelos con impresionantes vistas del canal Beagle.","x":["Campos sin información: dirección o referencia de ubicación.","La distancia al centro comunal figura como 0 km, lo que no es coherente con la ubicación del atractivo; revisar si corresponde a un dato faltante."],"z":"Isla Navarino","lat":-55.00524,"lon":-67.67823},{"c":"R120193","n":"Proa del Escampavía Yelcho (MH)","k":"Cultural","cat":"Realizaciones técnicas, científicas o artísticas contemporáneas y culturales históricas","ti":"Obras de arte y técnica","su":"Obra de ingeniería","j":"Nacional","u":"Actual","e":"Buena","l":"Puerto Williams","di":"Plaza de Puerto Williams","te":"(61) 621011","pr":"Pública","ad":"Pública","sv":"Agua potable, electricidad","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":400,"dcc":0,"d":"Declarada Monumento Histórico D.S. 12 del 07/01/1974. El Escampavía Yelcho, comandado por el Piloto Segundo Luis Alberto Pardo, protagonizó uno de los salvatajes antárticos más conmovedores de nuestra historia naval.","x":["Monumento Histórico: la puesta en valor turística debe coordinarse con el Consejo de Monumentos Nacionales."],"z":"Puerto Williams y entorno","lat":-54.93443,"lon":-67.60652},{"c":"R120201","n":"Puerto Eugenia","k":"Cultural","cat":"Folklore","ti":"Arquitectura popular espontánea","su":"Pueblo o aldea tradicional","j":"Regional","u":"Actual","e":"Buena","l":"Puerto Eugenia","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional","es":"Todo el año","ur":"","dcr":0,"dcc":0,"d":"","x":["La descripción está vacía en el catastro: es prioritario completarla con ubicación, atributos principales, actividades posibles y forma de acceso.","Campos sin información: dirección o referencia de ubicación, teléfono de contacto, localidad urbana más cercana, servicios.","La distancia al centro regional y al centro comunal figura como 0 km, lo que no es coherente con la ubicación del atractivo; revisar si corresponde a un dato faltante."],"z":"Isla Navarino","lat":-54.93294,"lon":-67.31279},{"c":"R120203","n":"Puerto Navarino","k":"Cultural","cat":"Folklore","ti":"Arquitectura popular espontánea","su":"Pueblo o aldea tradicional","j":"Nacional","u":"Actual","e":"Buena","l":"Navarino","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Navarino","dcr":340,"dcc":60,"d":"","x":["La descripción está vacía en el catastro: es prioritario completarla con ubicación, atributos principales, actividades posibles y forma de acceso.","Campos sin información: dirección o referencia de ubicación, teléfono de contacto, servicios."],"z":"Isla Navarino","lat":-54.92624,"lon":-68.32306},{"c":"R120205","n":"Puerto Toro","k":"Cultural","cat":"Folklore","ti":"Arquitectura popular espontánea","su":"Pueblo o aldea tradicional","j":"Nacional","u":"Actual","e":"Buena","l":"Isla Navarino","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Toro","dcr":300,"dcc":0,"d":"Pequeño poblado chileno, en la costa oriental de la isla Navarino. Está poblado por aproximadamente 50 pescadores y sus familias. Hace unos 100 años Puerto Toro era una de las más importantes aldeas del sur de la Tierra del Fuego.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, servicios.","La distancia al centro comunal figura como 0 km, lo que no es coherente con la ubicación del atractivo; revisar si corresponde a un dato faltante."],"z":"Isla Navarino","lat":-55.08282,"lon":-67.07554},{"c":"R120206","n":"Puerto Williams","k":"Cultural","cat":"Folklore","ti":"Arquitectura popular espontánea","su":"Pueblo o aldea tradicional","j":"Internacional","u":"Actual","e":"Buena","l":"Puerto Williams","di":"","te":"(61) 621011","pr":"Pública","ad":"Pública","sv":"Agua potable, electricidad","m":"Local, regional, nacional, internacional","es":"Todo el año","ur":"Puerto Williams","dcr":400,"dcc":0,"d":"Es una localidad y puerto chileno, situado en la ribera norte de la isla Navarino, y en la orilla sur del canal Beagle, en proximidades de su boca atlántica. Fue creado el 21 de noviembre de 1953 con el nombre de Puerto Luisa.","x":["Campos sin información: dirección o referencia de ubicación."],"z":"Puerto Williams y entorno","lat":-54.93452,"lon":-67.61095},{"c":"R120249","n":"Seno Ventisquero","k":"Natural","cat":"Sitios naturales","ti":"Costa","su":"Golfo o seno","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Alberto de Agostini","di":"A 175 km al noroeste de Williams","te":"(61) 621011","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":190,"dcc":175,"d":"Se caracteriza por poseer una gran cantidad de glaciares que se desprenden como piedemontanos.","x":["Ficha completa; sin observaciones relevantes."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.84161,"lon":-70.33864},{"c":"R120255","n":"Ventisquero Francés","k":"Natural","cat":"Sitios naturales","ti":"Montaña","su":"Glaciar o ventisquero","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Alberto de Agostini","di":"A 90 km al noroeste de Puerto Williams","te":"(61) 216349","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":230,"dcc":90,"d":"Atractivo perteneciente a reserva mundial de la biosfera, su acceso es a través del canal Beagle, en donde además existe una gran cantidad de glaciares que se desprenden de la cordillera Darwin.","x":["Ficha completa; sin observaciones relevantes."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.81363,"lon":-69.07576},{"c":"R120256","n":"Ventisquero Garibaldi","k":"Natural","cat":"Sitios naturales","ti":"Montaña","su":"Glaciar o ventisquero","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Alberto de Agostini","di":"160 km al sur de Puerto Williams","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":190,"dcc":160,"d":"Glaciar localizado en el canal Beagle, componente de la cordillera Darwin. Este glaciar es visitado principalmente por los cruceros y excursiones locales con naves menores que parten desde Puerto Williams.","x":["La dirección indica «160 km al sur de Puerto Williams», pero las coordenadas ubican el ventisquero al noroeste, en el brazo noroeste del canal Beagle; corregir la referencia.","El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.69107,"lon":-69.94129},{"c":"R120257","n":"Ventisquero Italia","k":"Natural","cat":"Sitios naturales","ti":"Montaña","su":"Glaciar o ventisquero","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Alberto de Agostini","di":"A 100 km al noroeste de Puerto Williams","te":"(61) 621011","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":230,"dcc":100,"d":"Glaciar localizado en el canal Beagle, se encuentra cercano a Puerto Williams, lugar desde donde parten las excursiones, de interés paisajístico, navegaciones y observación de flora y fauna.","x":["Ficha completa; sin observaciones relevantes."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.87043,"lon":-69.26137},{"c":"R120259","n":"Ventisquero Roncagli","k":"Natural","cat":"Sitios naturales","ti":"Montaña","su":"Glaciar o ventisquero","j":"Nacional","u":"Actual","e":"Buena","l":"Parque Nacional Alberto de Agostini","di":"","te":"(61) 248790","pr":"Pública","ad":"Pública","sv":"Sin servicios","m":"Local, regional, nacional","es":"Todo el año","ur":"Puerto Williams","dcr":185,"dcc":215,"d":"Glaciar localizado en el canal Beagle, es parte de la cordillera Darwin. Este glaciar está integrado a los circuitos de la reserva de la biosfera del Cabo de Hornos, con excursiones que salen de Punta Arenas.","x":["Campos sin información: dirección o referencia de ubicación.","El teléfono (61) 248790 se repite en varias fichas y parece ser un número institucional genérico; confirmar un contacto específico del atractivo o de su administrador."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.81769,"lon":-69.57208},{"c":"R120267","n":"Parque Marino Islas Diego Ramírez y Paso Drake","k":"Natural","cat":"Sitios naturales","ti":"Área protegida y lugares de observación de flora y fauna","su":"Área marina protegida (amp)","j":"Internacional","u":"","e":"","l":"Islas Diego Ramírez y Paso Drake","di":"Archipiélago Diego Ramírez y Paso Drake","te":"","pr":"","ad":"","sv":"","m":"Local, regional, nacional, internacional","es":"","ur":"","dcr":null,"dcc":null,"d":"Los Pingüinos macaroni y de penacho amarillo y albatros de cabeza gris y ceja negra, encuentran en el área un refugio para su reproducción, constituyendo una de las principales colonias reproductivas de estas especies a nivel mundial.","x":["Campos sin información: teléfono de contacto, propiedad, administración, localidad urbana más cercana, estacionalidad, uso turístico (actual/potencial), servicios, estado de conservación.","No se registran las distancias al centro regional (Punta Arenas) ni al centro comunal (Puerto Williams).","El código de provincia registrado (122, Tierra del Fuego) no coincide con la provincia indicada (Antártica Chilena, 112); revisar la codificación."],"z":"Cabo de Hornos y archipiélagos australes","lat":-56.47812,"lon":-68.72939},{"c":"R120268","n":"Parque Nacional Yendegaia","k":"Natural","cat":"Sitios naturales","ti":"Área protegida y lugares de observación de flora y fauna","su":"Área silvestre protegida del estado (aspe)","j":"Nacional","u":"","e":"","l":"Parque Nacional Yendegaia","di":"","te":"","pr":"Pública","ad":"Pública","sv":"","m":"Local, regional, nacional","es":"","ur":"","dcr":null,"dcc":null,"d":"Esta unidad se caracteriza por contener uno de los ecosistemas forestales más australes del planeta, y ha sido identificado como una de las áreas silvestres más prístinas del mundo.","x":["Campos sin información: dirección o referencia de ubicación, teléfono de contacto, localidad urbana más cercana, estacionalidad, uso turístico (actual/potencial), servicios, estado de conservación.","No se registran las distancias al centro regional (Punta Arenas) ni al centro comunal (Puerto Williams).","El código de provincia registrado (122, Tierra del Fuego) no coincide con la provincia indicada (Antártica Chilena, 112); revisar la codificación."],"z":"Canal Beagle y Cordillera Darwin","lat":-54.68803,"lon":-68.93573}];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=k=>k==='Cultural'?'#d0602e':'#2e8b57';
+const RAD={Internacional:11,Nacional:8.5,Regional:6.5};
+const $=id=>document.getElementById(id);
+const zones=[...new Set(P.map(p=>p.z))];$('sZ').innerHTML+=zones.map(z=>`<option>${esc(z)}</option>`).join('');
+const F={sK:'',sJ:'',sU:'',sZ:''};
+const vis=p=>(!F.sK||p.k===F.sK)&&(!F.sJ||p.j===F.sJ)&&(!F.sU||p.u===F.sU)&&(!F.sZ||p.z===F.sZ);
+const HOME=[[-56.55,-71.0],[-54.45,-66.3]];
+let map=null,OV0=null;const L1={};
+if(window.L){
+ map=L.map('map',{attributionControl:false,minZoom:6,maxZoom:14,zoomSnap:.25});map.fitBounds(HOME);
+ map.getContainer().style.background='#b3d9e8';
+ map.createPane('relieve').style.zIndex=300;map.createPane('fondo').style.zIndex=350;
+ OV0=L.imageOverlay('relieve.jpg',[[-56.944974,-72.421875],[-54.162434,-64.6875]],{pane:'relieve',interactive:false}).addTo(map);map.createPane('lineas').style.zIndex=420;
+ const OV={};
+ const lab=(t,a,b,c)=>L.marker([a,b],{icon:L.divIcon({className:'lab '+(c||''),html:esc(t),iconSize:null}),interactive:false,keyboard:false}).addTo(map);
+ fetch('capas.json').then(r=>r.json()).then(C=>{
+  OV.lim2=L.geoJSON(C.cl,{pane:'lineas',style:{color:'#6b6455',weight:.6,opacity:.6,fill:false},interactive:false}).addTo(map);
+  OV.ap=L.geoJSON({type:'FeatureCollection',features:C.ap.map(a=>({type:'Feature',properties:{n:a.n,c:a.c},geometry:a.g}))},{pane:'fondo',style:f=>/Diego/.test(f.properties.n)?{color:'#1b6b2f',weight:1.2,dashArray:'6 4',fillColor:'#3a9d4f',fillOpacity:.08}:{color:'#145a26',weight:2,fillColor:'#2f8f47',fillOpacity:.22},onEachFeature:(f,l)=>l.bindTooltip(esc(f.properties.n),{sticky:true})}).addTo(map);
+  OV.lim=L.geoJSON(C.ch,{pane:'lineas',style:{color:'#3b3226',weight:1.4,fill:false,opacity:.85},interactive:false}).addTo(map);
+  OV.vial=L.geoJSON({type:'FeatureCollection',features:C.vial.map(v=>({type:'Feature',properties:v,geometry:v.g}))},{pane:'lineas',style:f=>{const p=f.properties.p==='Pavimento';return{color:p?'#c0392b':'#c98a3c',weight:p?2.6:1.8,dashArray:p?null:'5 4'}},onEachFeature:(f,l)=>l.bindTooltip(`${esc(f.properties.r)} · ${esc(f.properties.n)} · ${esc(f.properties.p)}`,{sticky:true})}).addTo(map);
+  $('lstat').textContent='Capas cargadas: relieve, límites comunales, áreas protegidas y red vial.';
+ }).catch(()=>{$('lstat').textContent='No se pudieron cargar las capas del mapa base.'});
+ [['Puerto Williams',-54.93,-67.61,'cty'],['Puerto Toro',-55.08,-67.07,'cty'],['Puerto Navarino',-54.92,-68.32,'cty'],['Ushuaia',-54.80,-68.30,'cty'],
+  ['ISLA NAVARINO',-55.10,-67.80,'big2'],['ISLA HOSTE',-55.25,-69.10,'big2'],['TIERRA DEL FUEGO',-54.35,-68.6,'big2'],['ARGENTINA',-54.55,-67.2,'big2'],['CORDILLERA DARWIN',-54.62,-69.9,'big2'],
+  ['Canal Beagle',-54.88,-68.95,'sea'],['Paso Drake',-56.85,-66.5,'sea'],['Océano Pacífico',-55.9,-70.6,'sea'],['Océano Atlántico',-55.4,-65.6,'sea'],['Islas Diego Ramírez',-56.42,-68.70,'sea']].forEach(a=>lab(...a));
+ P.forEach(p=>{const m=L.circleMarker([p.lat,p.lon],{radius:RAD[p.j]||7,color:p.u==='Potencial'?col(p.k):'#ffffff',weight:p.u==='Potencial'?3:2,fillColor:p.u==='Potencial'?'#ffffff':col(p.k),fillOpacity:1});
+  m.bindTooltip(esc(p.n),{direction:'top',offset:[0,-8]});m.on('click',()=>show(p));L1[p.c]=m;m.addTo(map)});
+ document.querySelectorAll('#lg input[data-l]').forEach(c=>c.addEventListener('change',()=>{const l=c.dataset.l==='rel'?OV0:OV[c.dataset.l];if(!l)return;c.checked?l.addTo(map):map.removeLayer(l)}));
+}else{$('map').innerHTML='<p style="padding:20px">No se pudo cargar el mapa.</p>'}
+function show(p){
+ const row=(a,b)=>`<tr><td>${a}</td><td>${b?esc(b):'<em>Sin información</em>'}</td></tr>`;
+ const km=v=>v===null||v===undefined?'':v+' km';
+ $('pop').innerHTML=`<header><div><div class="cd">${esc(p.c)} · Atractivo ${esc(p.k.toLowerCase())} · ${esc(p.j)}</div><h2>${esc(p.n)}</h2></div><button class="x" aria-label="Cerrar ficha">×</button></header><div class="bd"><table>${row('Sector',p.z)}${row('Categoría',p.cat)}${row('Tipo / subtipo',[p.ti,p.su].filter(Boolean).join(' · '))}${row('Uso turístico',p.u)}${row('Estado de conservación',p.e)}${row('Localidad',p.l)}${row('Ubicación',p.di)}${row('Propiedad / administración',[p.pr,p.ad].filter(Boolean).join(' / '))}${row('Servicios',p.sv)}${row('Estacionalidad',p.es)}${row('Demanda',p.m)}${row('Distancia a Punta Arenas',km(p.dcr))}${row('Distancia a Puerto Williams',km(p.dcc))}${row('Teléfono',p.te)}</table><h3>Descripción</h3><p>${p.d?esc(p.d):'<em>Sin descripción en el catastro</em>'}</p></div>`;
+ $('pop').classList.add('on');$('pop').querySelector('.x').addEventListener('click',()=>$('pop').classList.remove('on'));
+ Object.entries(L1).forEach(([c,m])=>{const q=P.find(z=>z.c===c);m.setStyle({weight:q.u==='Potencial'?3:2})});if(L1[p.c])L1[p.c].setStyle({weight:5}).bringToFront();}
+function update(){const v=P.filter(vis);
+ $('kTot').textContent=v.length;
+ const a=v.filter(p=>p.u==='Actual').length,po=v.filter(p=>p.u==='Potencial').length;
+ $('kEst').textContent=v.length?(Math.round(a/v.length*1000)/10).toLocaleString('es-CL',{minimumFractionDigits:1})+'%':'–';
+ $('kEstS').textContent=v.length?`${a} actual · ${po} potencial${v.length-a-po?` · ${v.length-a-po} sin dato`:''}`:'Sin fichas para esta selección';
+ $('kI').textContent=v.filter(p=>p.j==='Internacional').length;$('kN').textContent=v.filter(p=>p.j==='Nacional').length;$('kR').textContent=v.filter(p=>p.j==='Regional').length;
+ const nN=v.filter(p=>p.k==='Natural').length,nC=v.length-nN,pct=n=>v.length?Math.round(n/v.length*100):0;
+ $('bars').innerHTML=[['Natural',nN,'var(--nat)'],['Cultural',nC,'var(--cul)']].map(([l,n,c])=>`<div class="bar"><span>${l}</span><span class="t"><i style="width:${pct(n)}%;background:${c}"></i></span><b>${pct(n)}%</b></div>`).join('');
+ $('kZ').textContent=F.sZ||'Toda la comuna';
+ if(map){const ll=[];P.forEach(p=>{const m=L1[p.c];if(vis(p)){if(!map.hasLayer(m))m.addTo(map);ll.push([p.lat,p.lon])}else if(map.hasLayer(m))map.removeLayer(m)});
+  if(F.sZ&&ll.length)map.fitBounds(L.latLngBounds(ll).pad(.4),{maxZoom:11});}}
+['sK','sJ','sU','sZ'].forEach(id=>$(id).addEventListener('change',e=>{F[id]=e.target.value;if(id==='sZ'&&!F.sZ&&map)map.fitBounds(HOME);update()}));
+$('bLg').addEventListener('click',e=>{const on=$('lg').classList.toggle('on');e.currentTarget.setAttribute('aria-pressed',on)});
+$('bHome').addEventListener('click',()=>{if(map)map.fitBounds(HOME)});
+const mc=$('mapcard');
+function big(on){mc.classList.toggle('big',on);document.body.classList.toggle('nos',on);$('bBig').setAttribute('aria-pressed',on);$('bBig').textContent=on?'⤡':'⤢';$('bBig').title=on?'Reducir mapa':'Ampliar mapa';if(map)setTimeout(()=>{map.invalidateSize();if(on&&!F.sZ)map.fitBounds(HOME)},60)}
+$('bBig').addEventListener('click',()=>big(!mc.classList.contains('big')));
+$('bClose').addEventListener('click',()=>big(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mc.classList.contains('big'))big(false)});
+
+const fmt=n=>n==null?'–':Math.round(n).toLocaleString('es-CL');
+
+const ED={"y": [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024], "cats": ["Alojamiento turístico", "Actividades de provisión de alimentos y bebidas", "Transporte de pasajeros por ferrocarril", "Transporte de pasajeros por carretera", "Transporte de pasajeros por agua", "Transporte aéreo de pasajeros", "Alquiler de equipos de transporte", "Actividades de agencias de viajes y de otros servicios de reservas", "Actividades culturales", "Actividades deportivas y recreativas", "Comercio al por menor de bienes característicos del turismo", "Actividades relacionadas con segundos hogares y multipropiedades"], "R": {"t": [1479, 1648, 1652, 1687, 1748, 1738, 1721, 1727, 1776, 1884, 2209, 2490, 2711, 2881, 3045, 2825, 2867, 2962, 3044, 3152], "c": [[220, 264, 322, 343, 354, 354, 342, 344, 355, 369, 369, 381, 436, 540, 622, 586, 583, 577, 570, 583], [410, 454, 426, 415, 430, 429, 418, 394, 387, 416, 480, 552, 617, 664, 653, 654, 642, 656, 677, 676], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], [419, 416, 440, 449, 438, 442, 437, 454, 465, 482, 495, 479, 485, 491, 505, 480, 480, 487, 481, 490], [10, 14, 17, 18, 25, 23, 27, 25, 26, 20, 29, 25, 26, 35, 38, 41, 35, 38, 39, 31], [4, 5, 3, 3, 4, 5, 5, 3, 1, 1, 2, 1, 1, 1, 2, 2, 2, 2, 2, 3], [45, 74, 47, 37, 38, 36, 38, 38, 37, 34, 90, 127, 137, 123, 125, 107, 117, 115, 131, 141], [44, 58, 73, 76, 87, 79, 79, 68, 66, 64, 111, 149, 173, 191, 194, 158, 170, 200, 212, 220], [7, 8, 3, 6, 8, 5, 5, 4, 8, 11, 35, 46, 50, 54, 66, 51, 63, 77, 85, 97], [25, 28, 25, 23, 25, 24, 29, 29, 43, 45, 60, 80, 93, 106, 131, 106, 104, 127, 148, 140], [150, 170, 140, 151, 166, 168, 174, 189, 189, 208, 218, 223, 226, 226, 224, 191, 188, 205, 218, 229], [145, 157, 156, 166, 173, 173, 167, 179, 199, 234, 319, 426, 466, 450, 485, 449, 483, 478, 481, 542]]}, "C": {"t": [11, 11, 14, 16, 21, 18, 16, 20, 19, 22, 32, 34, 41, 40, 50, 49, 53, 64, 63, 68], "c": [[3, 4, 5, 7, 9, 7, 8, 13, 14, 14, 19, 18, 18, 20, 22, 21, 20, 25, 20, 22], [2, 3, 3, 3, 5, 6, 4, 2, 2, 3, 4, 3, 6, 5, 6, 11, 12, 11, 14, 14], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [2, 0, 1, 2, 0, 1, 1, 1, 1, 2, 2, 6, 5, 4, 5, 3, 4, 2, 1, 4], [0, 2, 4, 2, 3, 1, 1, 2, 1, 1, 0, 1, 2, 3, 4, 3, 3, 4, 5, 4], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 1, 2, 3, 4, 3], [1, 0, 0, 1, 3, 2, 1, 1, 0, 1, 4, 3, 4, 4, 4, 4, 6, 9, 9, 9], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 1, 1, 0, 0, 1, 2, 2], [1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 2, 3, 2, 4, 3, 4], [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 2, 2, 1, 2, 2, 3, 4, 5, 5]]}};const ESH=["Alojamiento turístico", "Alimentos y bebidas", "Transporte ferroviario", "Transporte por carretera", "Transporte por agua", "Transporte aéreo", "Alquiler de equipos de transporte", "Agencias de viajes y reservas", "Actividades culturales", "Deportivas y recreativas", "Comercio característico del turismo", "Segundos hogares y multipropiedad"];
+const ECOL=['#8ecbf0','#f1dcb0','#cfd8dc','#b5dbf0','#5fb2e6','#9fd3c7','#e9c46a','#f4a261','#c3b1e1','#a3c9a8','#e6b8a2','#d8e6d9'];
+const epct=(x,d=1)=>(x>0?'+':'')+x.toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const ENAME={C:'Cabo de Hornos',R:'Región de Magallanes'};
+$('eY').innerHTML=ED.y.slice().reverse().map(y=>`<option>${y}</option>`).join('');
+$('eA').innerHTML+=ED.cats.map((c,i)=>`<option value="${i}">${esc(ESH[i])}</option>`).join('');
+let eT='C',eY=2024,eA='',eEV='n',emap=null,eGL=null;
+const eser=(t,a)=>a===''?ED[t].t:ED[t].c[+a];const eyi=y=>ED.y.indexOf(+y);
+function ekpis(){const s=eser(eT,eA),i=eyi(eY),v=s[i],p=i>0?s[i-1]:null;const lab=eA===''?'todas las ACT':ESH[+eA].toLowerCase();
+ $('ek1').textContent=fmt(v);$('ek1s').textContent=`${ENAME[eT]}, ${lab}, ${eY}`;
+ if(p){$('ek2').textContent=epct((v/p-1)*100);$('ek2s').textContent=`${fmt(p)} empresas en ${eY-1} → ${fmt(v)} en ${eY}`}else{$('ek2').textContent='–';$('ek2s').textContent=p===0?'Sin empresas el año anterior':'Sin año anterior en la serie'}
+ const s0=s[0];if(s0>0&&i>0){$('ek3').textContent=epct((Math.pow(v/s0,1/i)-1)*100);$('ek3s').textContent=`${fmt(s0)} empresas en 2005 → ${fmt(v)} en ${eY}`}else{$('ek3').textContent='–';$('ek3s').textContent=s0===0?'No calculable: sin empresas en 2005':''}
+ const c=eser('C',eA)[i],r=eser('R',eA)[i];$('ek4').textContent=r?(c/r*100).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'–';$('ek4s').textContent=`${fmt(c)} de ${fmt(r)} empresas de la región (${lab}, ${eY})`;}
+function ebars(){const i=eyi(eY);const tot=ED[eT].t[i];const rows=ED.cats.map((c,k)=>[k,ED[eT].c[k][i]]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...rows.map(r=>r[1]));
+ $('ecompt').textContent=`Composición por actividad · ${ENAME[eT]}, ${eY} (total ${fmt(tot)})`;
+ $('ebars').innerHTML=rows.map(([k,v])=>`<div class="cbar" style="${eA!==''&&+eA!==k?'opacity:.45':''}"><span title="${esc(ED.cats[k])}">${esc(ESH[k])}</span><span><i style="width:${Math.max(v?2:0,v/mx*100)}%;background:${ECOL[k]}"></i></span><b>${fmt(v)}</b><em>${tot?(v/tot*100).toLocaleString('es-CL',{maximumFractionDigits:1})+'%':'–'}</em></div>`).join('');}
+function eevo(){const ev=$('eevo'),W=Math.max(480,ev.clientWidth-26),H=Math.max(200,Math.min(380,ev.clientHeight-110)),L0=50,R=10,T0=14,B=40;const ys=ED.y,n=ys.length;const xx=i=>L0+(W-L0-R)*i/(n-1);let ss,lab;
+ if(eEV==='n'){ss=[[ENAME[eT],eser(eT,eA),'#8ecbf0']];lab='Número de empresas'}else{const b=eyi(2015);const ix=a=>a.map(v=>a[b]?v/a[b]*100:null);ss=[['Cabo de Hornos',ix(eser('C',eA)),'#8ecbf0'],['Región de Magallanes',ix(eser('R',eA)),'#f1dcb0']];lab='Índice 2015 = 100'}
+ const all=ss.flatMap(s=>s[1].filter(v=>v!=null));const mx=Math.max(...all,1)*1.1;const yy=v=>T0+(H-T0-B)*(1-v/mx);let g='';
+ for(let i=0;i<=4;i++){const v=mx/4*i;g+=`<line x1="${L0}" x2="${W-R}" y1="${yy(v)}" y2="${yy(v)}" stroke="rgba(255,255,255,.12)"/><text x="${L0-5}" y="${yy(v)+4}" text-anchor="end" font-size="12" fill="#c3d6ef">${Math.round(v).toLocaleString('es-CL')}</text>`}
+ ys.forEach((y,i)=>{if(i%2===1||y===2024)g+=`<text x="${xx(i)}" y="${H-B+15}" text-anchor="middle" font-size="12" fill="#c3d6ef">${y}</text>`});
+ g+=`<line x1="${xx(eyi(eY))}" x2="${xx(eyi(eY))}" y1="${T0}" y2="${H-B}" stroke="#fff" opacity=".25"/>`;
+ if(eEV==='i')g+=`<line x1="${L0}" x2="${W-R}" y1="${yy(100)}" y2="${yy(100)}" stroke="#fff" stroke-dasharray="4 3" opacity=".5"/>`;
+ ss.forEach(([nm,a,c])=>{g+=`<polyline fill="none" stroke="${c}" stroke-width="2.4" points="${a.map((v,i)=>v==null?'':xx(i)+','+yy(v)).join(' ')}"/>`+a.map((v,i)=>v==null?'':`<circle cx="${xx(i)}" cy="${yy(v)}" r="2.6" fill="${c}"/>`).join('')});
+ g+=`<g class="hv" style="display:none"><line class="hl" y1="${T0}" y2="${H-B}" stroke="#fff" stroke-dasharray="3 2" opacity=".7"/>${ss.map((s,j)=>`<circle class="h${j}" r="5" fill="${s[2]}" stroke="#041a3d" stroke-width="1.5"/>`).join('')}</g><rect class="ov" x="${L0}" y="${T0}" width="${W-L0-R}" height="${H-T0-B}" fill="transparent" style="cursor:crosshair"/>`;
+ g+=ss.map((s,j)=>`<rect x="${L0+j*190}" y="${H-12}" width="12" height="5" fill="${s[2]}"/><text x="${L0+j*190+16}" y="${H-6}" font-size="12" fill="#fff">${s[0]}</text>`).join('');
+ $('eevot').textContent=`${lab} · ${eA===''?'todas las ACT':ESH[+eA]}, 2005–2024`;
+ $('eevoc').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${lab}, 2005-2024">${g}</svg><div class="ett"></div>`;
+ const svg=$('eevoc').querySelector('svg'),tt=$('eevoc').querySelector('.ett'),hv=svg.querySelector('.hv');
+ const at=i=>{hv.style.display='';hv.querySelector('.hl').setAttribute('x1',xx(i));hv.querySelector('.hl').setAttribute('x2',xx(i));ss.forEach((s,j)=>{const c=hv.querySelector('.h'+j),v=s[1][i];if(v==null){c.style.display='none';return}c.style.display='';c.setAttribute('cx',xx(i));c.setAttribute('cy',yy(v))});
+  tt.innerHTML=`<b>${ys[i]}</b>`+ss.map(s=>`<div><i style="background:${s[2]}"></i>${s[0]}: ${s[1][i]==null?'–':eEV==='n'?fmt(s[1][i])+' empresas':s[1][i].toLocaleString('es-CL',{maximumFractionDigits:1})}</div>`).join('')+(eEV==='n'&&i>0&&ss[0][1][i-1]?`<div style="color:var(--mute)">${epct((ss[0][1][i]/ss[0][1][i-1]-1)*100)} respecto a ${ys[i-1]}</div>`:'');
+  const r=svg.getBoundingClientRect();const px=xx(i)/W*r.width;tt.style.display='block';tt.style.left=(px>r.width/2?px-tt.offsetWidth-10:px+10)+'px';tt.style.top='6px'};
+ const idx=e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W;return Math.max(0,Math.min(n-1,Math.round((x-L0)/(W-L0-R)*(n-1))))};
+ const ov=svg.querySelector('.ov');ov.addEventListener('mousemove',e=>at(idx(e)));ov.addEventListener('mouseleave',()=>{hv.style.display='none';tt.style.display='none'});ov.addEventListener('click',e=>{eY=ys[idx(e)];$('eY').value=eY;eupd()});
+ svg.setAttribute('tabindex','0');let cur=eyi(eY);svg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){cur=Math.max(0,cur-1);at(cur);e.preventDefault()}if(e.key==='ArrowRight'){cur=Math.min(n-1,cur+1);at(cur);e.preventDefault()}});svg.addEventListener('focus',()=>at(cur));}
+const esty=f=>{const n=f.properties.n,has=n==='Cabo de Hornos',sel=has&&eT==='C';return {color:sel?'#072a5c':'#6b7a88',weight:sel?2.6:.8,fillColor:has?'#5fb2e6':'#ece7da',fillOpacity:has?.85:.9}};
+function eupd(){ekpis();ebars();eevo();if(eGL)eGL.setStyle(esty);const i=eyi(eY);
+ $('elgt').textContent=`Empresas ACT ${eY}${eA===''?'':' · '+ESH[+eA]}`;$('elgb').innerHTML=`<div><i style="background:#5fb2e6"></i>Cabo de Hornos: ${fmt(eser('C',eA)[i])}</div><div><i style="background:#ece7da"></i>Otras comunas: sin datos</div><div style="color:var(--mute)">Región: ${fmt(eser('R',eA)[i])} empresas</div>`;}
+function initEmap(){if(emap||!window.L)return;emap=L.map('emap',{attributionControl:false,zoomSnap:.25,minZoom:5,maxZoom:10});emap.fitBounds([[-56.6,-75.8],[-48.6,-66.3]]);
+ fetch('comunas_mag.json').then(r=>r.json()).then(G=>{eGL=L.geoJSON(G,{style:esty,onEachFeature:(f,l)=>{const n=f.properties.n;l.bindTooltip(()=>n==='Cabo de Hornos'?`<b>Cabo de Hornos</b><br>${fmt(eser('C',eA)[eyi(eY)])} empresas ACT en ${eY}`:`<b>${esc(n)}</b><br>Sin datos en el archivo`,{sticky:true});
+  l.on('click',()=>{if(n==='Cabo de Hornos'){eT='C';$('eT').value='C';eupd()}})}}).addTo(emap);
+  G.features.forEach(f=>L.marker(f.properties.c,{icon:L.divIcon({className:'clab',html:`<span>${esc(f.properties.n)}</span>`,iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(emap));eupd()});
+ L.marker([-54.3,-67.2],{icon:L.divIcon({className:'clab',html:'<span style="color:#6b7a88">ARGENTINA</span>',iconSize:[0,0]}),interactive:false}).addTo(emap);}
+$('eT').addEventListener('change',e=>{eT=e.target.value;eupd()});$('eY').addEventListener('change',e=>{eY=+e.target.value;eupd()});$('eA').addEventListener('change',e=>{eA=e.target.value;eupd()});
+document.querySelectorAll('#eevov button').forEach(b=>b.addEventListener('click',()=>{eEV=b.dataset.v;document.querySelectorAll('#eevov button').forEach(x=>x.setAttribute('aria-pressed',x===b));eevo()}));
+
+
+/* ---------- Prestadores SERNATUR (comparación 2023-2026) ---------- */
+const PRY={"2023":[["Turismo aventura","Excursionismo o trekking","TURISMO AVENTURA SHILA - EXCURSIONISMO O TREKKING",["www.turismoshila.cl","www.turismoshila.com"],0],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","WULAIA EXPEDICIONES - TRANSPORTE MARITIMO",[],0],["Alojamiento turístico","Centro de Turismo de Naturaleza o Lodge","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Guías de Turismo","Local","jorge caros lara",[],0],["Guías de Turismo","Especializado en Turismo Aventura","JOHN ALAN CANO ARIAS",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Carlos Vega Onetto",[],0],["Alojamiento turístico","Hostal","HOSTAL AKAINIJ",["www.turismoakainij.cl"],0],["Alojamiento turístico","Hostal","HOSTAL MIRAMAR",[],0],["Alojamiento turístico","Hostal","HOSTAL PUSAKI",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","REFUGIO EL PADRINO",["www.ecoaldeaelpadrino.cl"],0],["Alojamiento turístico","Hostal","HOSTAL PASO MC KINLAY",["www.hostalpasomckinlay.cl"],0],["Tour operador","Domestico o interno","Antarctica21",["www.antarctica21.com"],1],["Alojamiento turístico","Hostal","HOSTAL CABO DE HORNOS",[],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","TURISMO AVENTURA SHILA - PESCA RECREATIVA",["www.turismoshila.cl","www.turismoshila.com"],0],["Tour operador","Receptivo y emisivo","TURISMO AVENTURA SHILA",["www.turismoshila.cl","www.turismoshila.com"],0],["Tour operador","Receptivo y emisivo","ONAISIN TRAVELS",["www.onaisintravel.com"],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","LODGE LAKUTAIA - PESCA RECRETIVA",["www.lakutaia.cl"],1],["Tour operador","Receptivo y emisivo","AGENCIA DE VIAJES DAP ANTARTICA LTDA.",["www.dap.cl"],0],["Turismo aventura","Observación de flora y fauna","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Turismo aventura","Senderismo o hiking","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Guías de Turismo","Especializado en Turismo Aventura","LUIS ALBERTO TIZNADO GONZALEZ",[],0],["Guías de Turismo","General","José González Calderon",[],0],["Alojamiento turístico","Hostal","Hostal Beagle",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Maurice Van de Maele Silva",[],0],["Tour operador","Receptivo","CRUCEROS AUSTRALIS S.A.",["www.australis.com"],1],["Tour operador","Receptivo","WULAIA EXPEDICIONES - TOUR OPERADOR",[],0],["Turismo aventura","Cicloturismo","WULAIA EXPEDICIONES - CICLOTURISMO",[],0],["Turismo aventura","Paseos Náuticos","WULAIA EXPEDICIONES - PASEOS NAUTICOS",[],0],["Turismo aventura","Senderismo o hiking","CRUCEROS AUSTRALIS S.A. - SENDERISMO o HIKING",["www.australis.com"],1],["Tour operador","Receptivo","NAVARINO TRAVEL",[],0],["Alojamiento turístico","Bed and Breakfast, Alojamiento Familiar u Hospedaje Rural","YAGAN B&B HOSPEDAJE FAMILIAR",["www.hostalyagan.cl"],0],["Restaurantes y similares","Salón de Té o Café","Puerto Luisa Café",[],0],["Alojamiento turístico","Hostal","HOSTAL COIRON",[],0],["Turismo aventura","Actividades Ecuestres - Cabalgatas","LAKUTAIA LODGE",["www.lakutaia.cl"],1],["Guías de Turismo","Local","Denis Chevallay",[],0],["Guías de Turismo","Local","CONSTANZA PORTUS",[],0],["Turismo aventura","Canotaje","Explora Isla Navarino",["www.exploraislanavarino.com"],0],["Turismo aventura","Excursionismo o trekking","Explora Isla Navarino",["www.exploraislanavarino.com"],0],["Tour operador","Receptivo y emisivo","Explora Isla Navarino",["www.exploraislanavarino.com"],0],["Guías de Turismo","General","JORGE BARBERO RODRIGUEZ",[],0],["Guías de Turismo","General","MIGUEL GALLARDO SARAOS",[],0],["Restaurantes y similares","Salón de Té o Café","CAFETERIA CHACHON",[],0],["Transporte de Pasajeros Vía Terrestre","Taxis de turismo","TRANSFER PUERTO WILLIAMS",[],1],["Restaurantes y similares","Restaurante","Restaurant Resto del Sur",[],0],["Servicios de Producción Artesanal","Artesanía Independiente","Mareuge Artesanías",[],0],["Alojamiento turístico","Centro de Turismo de Naturaleza o Lodge","Errante Ecolodge",["www.errantecolodge.com"],0],["Restaurantes y similares","Restaurante","Onashaga",[],0],["Turismo aventura","Observación de flora y fauna","DAP Antártica",["www.dapairline.com"],0],["Turismo aventura","Senderismo o hiking","DAP Antártica",["www.dapairline.com"],0],["Turismo aventura","Paseos Náuticos","DAP Antártica",["www.dapairline.com"],0],["Arriendo de Vehículos","Alquiler de bicicletas","turismo shila",["www.turismoshila.cl","www.turismoshila.com"],0],["Servicios deportivos","Arriendo de Equipos","turismo shila",["www.turismoshila.cl","www.turismoshila.com"],0],["Alojamiento turístico","Hotel","Hotel Forjadores del Cabo de Hornos",["www.ddn.cl"],1],["Turismo aventura","Canotaje","Errante Kayak",["www.errantecolodge.com"],0],["Turismo aventura","Cicloturismo","Errante Ecolodge",["www.errantecolodge.com"],0],["Turismo aventura","Excursionismo o trekking","Errante Ecolodge",["www.errantecolodge.com"],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","Errante Ecolodge",["www.errantecolodge.com"],0],["Transporte de Pasajeros Vía Terrestre","Taxis de turismo","Errante Ecolodge",["www.errantecolodge.com"],0],["Turismo aventura","Senderismo o hiking","ERRANTE ECOLODGE",["www.errantecolodge.com"],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","Hostel Dientes de Navarino",["www.ddn.cl"],1],["Agencia de viajes","Receptiva","Turismo en el fin del mundo",["www.ddn.cl"],1],["Restaurantes y similares","Restaurante","Casa Bagual",["www.casabagual.com"],0],["Arriendo de Vehículos","Alquiler de automóviles","navarino beaver",[],0],["Alojamiento turístico","Hotel","HOTEL FIO FIO",[],1],["Alojamiento turístico","Bed and Breakfast, Alojamiento Familiar u Hospedaje Rural","Hospedaje Puerto Williams",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","El pescador y la escritora",["www.thefisherandwriter.com"],0],["Tour operador","Receptivo","Refugio Tour Operador",[],0],["Restaurantes y similares","Restaurante","Wulaia Restaurante",[],0],["Restaurantes y similares","Restaurante","Dientes de Navarino",[],1],["Restaurantes y similares","Restaurante","Campero Sanguchería",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","CALETA UNION",[],1],["Servicios de Souvenir","Souvenirs","Comercial Alpina",[],0],["Restaurantes y similares","Restaurante","Worus Resto-Bar",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Javier Nicolás Estay Vergara",[],1],["Tour operador","Receptivo y emisivo","Serendipia Entre Islas Sur",["www.serendipia-sailing.com"],0],["Turismo aventura","Paseos Náuticos","Serendipia sailing",["www.serendipia-sailing.com"],1],["Turismo aventura","Senderismo o hiking","Antarctica21",["www.antarctica21.com"],1],["Restaurantes y similares","Restaurante","Resto del Sur",[],0],["Tour operador","Receptivo y emisivo","Cape Horn Adventures",["www.capehornadventures.com"],0],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","Errante Experience",["www.errantecolodge.com"],0],["Guías de Turismo","General","Maurice Van de Maele Bello",[],0],["Servicios de Souvenir","Souvenirs","Meraki SpA",["www.tienditameraki.cl"],0],["Guías de Turismo","General","Samantha Brunatto Ramírez",[],1],["Servicios de Souvenir","Souvenirs","Lauta Souvenir",[],1]],"2024":[["Turismo aventura","Excursionismo o trekking","TURISMO AVENTURA SHILA - EXCURSIONISMO O TREKKING",["www.turismoshila.cl","www.turismoshila.com"],1],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","WULAIA EXPEDICIONES - TRANSPORTE MARITIMO",[],0],["Alojamiento turístico","Centro de Turismo de Naturaleza o Lodge","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Guías de Turismo","Local","jorge caros lara",[],0],["Guías de Turismo","Especializado en Turismo Aventura","JOHN ALAN CANO ARIAS",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Carlos Vega Onetto",[],0],["Alojamiento turístico","Hostal","HOSTAL AKAINIJ",["www.turismoakainij.cl"],0],["Alojamiento turístico","Hostal","HOSTAL MIRAMAR",[],0],["Alojamiento turístico","Hostal","HOSTAL PUSAKI",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","REFUGIO EL PADRINO",["www.ecoaldeaelpadrino.cl"],0],["Alojamiento turístico","Hostal","HOSTAL PASO MC KINLAY",["www.hostalpasomckinlay.cl"],0],["Tour operador","Domestico o interno","Antarctica21",["www.antarctica21.com"],1],["Alojamiento turístico","Hostal","HOSTAL CABO DE HORNOS",[],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","TURISMO AVENTURA SHILA - PESCA RECREATIVA",["www.turismoshila.cl","www.turismoshila.com"],1],["Tour operador","Receptivo y emisivo","TURISMO AVENTURA SHILA",["www.turismoshila.cl","www.turismoshila.com"],1],["Tour operador","Receptivo y emisivo","ONAISIN TRAVELS",["www.onaisintravel.com"],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","LODGE LAKUTAIA - PESCA RECRETIVA",["www.lakutaia.cl"],1],["Tour operador","Receptivo y emisivo","AGENCIA DE VIAJES DAP ANTARTICA LTDA.",["www.dap.cl"],1],["Turismo aventura","Observación de flora y fauna","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Turismo aventura","Senderismo o hiking","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Guías de Turismo","Especializado en Turismo Aventura","LUIS ALBERTO TIZNADO GONZALEZ",[],0],["Guías de Turismo","General","José González Calderon",[],0],["Alojamiento turístico","Hostal","Hostal Beagle",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Maurice Van de Maele Silva",[],0],["Tour operador","Receptivo","CRUCEROS AUSTRALIS S.A.",["www.australis.com"],1],["Tour operador","Receptivo","WULAIA EXPEDICIONES - TOUR OPERADOR",[],0],["Turismo aventura","Cicloturismo","WULAIA EXPEDICIONES - CICLOTURISMO",[],0],["Turismo aventura","Paseos Náuticos","WULAIA EXPEDICIONES - PASEOS NAUTICOS",[],0],["Turismo aventura","Senderismo o hiking","CRUCEROS AUSTRALIS S.A. - SENDERISMO o HIKING",["www.australis.com"],1],["Alojamiento turístico","Bed and Breakfast, Alojamiento Familiar u Hospedaje Rural","YAGAN B&B HOSPEDAJE FAMILIAR",["www.hostalyagan.cl"],0],["Restaurantes y similares","Salón de Té o Café","Puerto Luisa Café",[],0],["Alojamiento turístico","Hostal","HOSTAL COIRON",[],0],["Turismo aventura","Actividades Ecuestres - Cabalgatas","LAKUTAIA LODGE",["www.lakutaia.cl"],1],["Guías de Turismo","Local","Denis Chevallay",[],0],["Guías de Turismo","Local","CONSTANZA PORTUS",[],0],["Turismo aventura","Canotaje","Explora Isla Navarino",["www.exploraislanavarino.com"],0],["Turismo aventura","Excursionismo o trekking","Explora Isla Navarino",["www.exploraislanavarino.com"],1],["Tour operador","Receptivo y emisivo","Explora Isla Navarino",["www.exploraislanavarino.com"],1],["Guías de Turismo","General","JORGE BARBERO RODRIGUEZ",[],1],["Guías de Turismo","General","MIGUEL GALLARDO SARAOS",[],0],["Restaurantes y similares","Salón de Té o Café","CAFETERIA CHACHON",[],0],["Transporte de Pasajeros Vía Terrestre","Taxis de turismo","TRANSFER PUERTO WILLIAMS",[],0],["Restaurantes y similares","Restaurante","Restaurant Resto del Sur",[],0],["Servicios de Producción Artesanal","Artesanía Independiente","Mareuge Artesanías",[],0],["Alojamiento turístico","Centro de Turismo de Naturaleza o Lodge","Errante Ecolodge",["www.errantecolodge.com"],1],["Restaurantes y similares","Restaurante","Onashaga",[],0],["Turismo aventura","Observación de flora y fauna","DAP Antártica",["www.dapairline.com"],1],["Turismo aventura","Senderismo o hiking","DAP Antártica",["www.dapairline.com"],1],["Turismo aventura","Paseos Náuticos","DAP Antártica",["www.dapairline.com"],0],["Arriendo de Vehículos","Alquiler de bicicletas","turismo shila",["www.turismoshila.cl","www.turismoshila.com"],1],["Servicios deportivos","Arriendo de Equipos","turismo shila",["www.turismoshila.cl","www.turismoshila.com"],1],["Alojamiento turístico","Hotel","Hotel Forjadores del Cabo de Hornos",["www.ddn.cl"],1],["Turismo aventura","Canotaje","Errante Kayak",["www.errantecolodge.com"],1],["Turismo aventura","Cicloturismo","Errante Ecolodge",["www.errantecolodge.com"],1],["Turismo aventura","Excursionismo o trekking","Errante Ecolodge",["www.errantecolodge.com"],1],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","Errante Ecolodge",["www.errantecolodge.com"],1],["Transporte de Pasajeros Vía Terrestre","Taxis de turismo","Errante Ecolodge",["www.errantecolodge.com"],1],["Turismo aventura","Senderismo o hiking","ERRANTE ECOLODGE",["www.errantecolodge.com"],1],["Agencia de viajes","Receptiva","Turismo en el fin del mundo",["www.ddn.cl"],1],["Restaurantes y similares","Restaurante","Casa Bagual",["www.casabagual.com"],0],["Arriendo de Vehículos","Alquiler de automóviles","navarino beaver",[],0],["Alojamiento turístico","Hotel","HOTEL FIO FIO",[],0],["Alojamiento turístico","Bed and Breakfast, Alojamiento Familiar u Hospedaje Rural","Hospedaje Puerto Williams",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","El pescador y la escritora",["www.thefisherandwriter.com"],0],["Tour operador","Receptivo","Refugio Tour Operador",[],0],["Restaurantes y similares","Restaurante","Wulaia Restaurante",[],0],["Restaurantes y similares","Restaurante","Dientes de Navarino",[],0],["Restaurantes y similares","Restaurante","Campero Sanguchería",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","CALETA UNION",[],1],["Servicios de Souvenir","Souvenirs","Comercial Alpina",[],0],["Restaurantes y similares","Restaurante","Worus Resto-Bar",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Javier Nicolás Estay Vergara",[],0],["Tour operador","Receptivo y emisivo","Serendipia Entre Islas Sur",["www.serendipia-sailing.com"],0],["Turismo aventura","Paseos Náuticos","Serendipia sailing",["www.serendipia-sailing.com"],1],["Guías de Turismo","Especializado en Turismo Aventura","Jorge Barbero Rodriguez",[],1],["Guías de Turismo","General","Fernanda Andrea Guelnao Parada",[],1],["Turismo aventura","Senderismo o hiking","Antarctica21",["www.antarctica21.com"],1],["Restaurantes y similares","Restaurante","Resto del Sur",[],0],["Tour operador","Receptivo y emisivo","Cape Horn Adventures",["www.capehornadventures.com"],0],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","Errante Experience",["www.errantecolodge.com"],1],["Guías de Turismo","General","Maurice Van de Maele Bello",[],0],["Servicios de Souvenir","Souvenirs","Meraki SpA",["www.tienditameraki.cl"],0],["Guías de Turismo","Especializado en Turismo Aventura","MANUEL ULLOA MANCILLA",[],1],["Guías de Turismo","General","Samantha Brunatto Ramírez",[],1],["Servicios de Souvenir","Souvenirs","Lauta Souvenir",[],0],["Arriendo de Vehículos","Alquiler de automóviles","TURISMO ANTARTICA PUERTO WILLIAMS SPA",[],1],["Guías de Turismo","General","Nicolás Alexander Muñoz Yañez",[],1],["Agencia de viajes","Receptiva y emisiva","turismo en el fin del mundo",["www.ddn.cl"],1],["Tour operador","Receptivo y emisivo","turismo en el fin del mundo",["www.ddn.cl"],1],["Restaurantes y similares","Comida Rápida","Pizzalogia",["www.pizzalogia.cl"],0],["Servicios de Producción Artesanal","Artesanía Tradicional y/o Contemporánea","Luna de Chocolate",[],1],["Guías de Turismo","Especializado en Excursionismo o Trekking (con certificación nacional o internacional)","Catalina Adriana Filgueira Muñoz",[],1]],"2025":[["Turismo aventura","Excursionismo o trekking","TURISMO AVENTURA SHILA - EXCURSIONISMO O TREKKING",["www.turismoshila.cl","www.turismoshila.com"],1],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","WULAIA EXPEDICIONES - TRANSPORTE MARITIMO",[],0],["Alojamiento turístico","Centro de Turismo de Naturaleza o Lodge","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Guías de Turismo","Local","jorge caros lara",[],0],["Guías de Turismo","Especializado en Turismo Aventura","JOHN ALAN CANO ARIAS",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Carlos Vega Onetto",[],0],["Alojamiento turístico","Hostal","HOSTAL AKAINIJ",["www.turismoakainij.cl"],0],["Alojamiento turístico","Hostal","HOSTAL MIRAMAR",[],0],["Alojamiento turístico","Hostal","HOSTAL PUSAKI",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","REFUGIO EL PADRINO",["www.ecoaldeaelpadrino.cl"],0],["Alojamiento turístico","Hostal","HOSTAL PASO MC KINLAY",["www.hostalpasomckinlay.cl"],0],["Tour operador","Domestico o interno","Antarctica21",["www.antarctica21.com"],1],["Alojamiento turístico","Hostal","HOSTAL CABO DE HORNOS",[],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","TURISMO AVENTURA SHILA - PESCA RECREATIVA",["www.turismoshila.cl","www.turismoshila.com"],1],["Tour operador","Receptivo y emisivo","TURISMO AVENTURA SHILA",["www.turismoshila.cl","www.turismoshila.com"],1],["Tour operador","Receptivo y emisivo","ONAISIN TRAVELS",["www.onaisintravel.com"],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","LODGE LAKUTAIA - PESCA RECRETIVA",["www.lakutaia.cl"],1],["Tour operador","Receptivo y emisivo","AGENCIA DE VIAJES DAP ANTARTICA LTDA.",["www.dap.cl"],0],["Turismo aventura","Observación de flora y fauna","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Turismo aventura","Senderismo o hiking","LODGE LAKUTAIA",["www.lakutaia.cl"],1],["Guías de Turismo","General","José González Calderon",[],0],["Alojamiento turístico","Hostal","Hostal Beagle",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Maurice Van de Maele Silva",[],0],["Tour operador","Receptivo","CRUCEROS AUSTRALIS S.A.",["www.australis.com"],1],["Tour operador","Receptivo","WULAIA EXPEDICIONES - TOUR OPERADOR",[],0],["Turismo aventura","Cicloturismo","WULAIA EXPEDICIONES - CICLOTURISMO",[],0],["Turismo aventura","Paseos Náuticos","WULAIA EXPEDICIONES - PASEOS NAUTICOS",[],0],["Turismo aventura","Senderismo o hiking","CRUCEROS AUSTRALIS S.A. - SENDERISMO o HIKING",["www.australis.com"],1],["Alojamiento turístico","Bed and Breakfast, Alojamiento Familiar u Hospedaje Rural","YAGAN B&B HOSPEDAJE FAMILIAR",["www.hostalyagan.cl"],0],["Restaurantes y similares","Salón de Té o Café","Puerto Luisa Café",[],0],["Alojamiento turístico","Hostal","HOSTAL COIRON",[],0],["Turismo aventura","Actividades Ecuestres - Cabalgatas","LAKUTAIA LODGE",["www.lakutaia.cl"],1],["Guías de Turismo","Local","Denis Chevallay",[],0],["Guías de Turismo","Local","CONSTANZA PORTUS",[],0],["Turismo aventura","Canotaje","Explora Isla Navarino",["www.exploraislanavarino.com"],0],["Turismo aventura","Excursionismo o trekking","Explora Isla Navarino",["www.exploraislanavarino.com"],0],["Tour operador","Receptivo y emisivo","Explora Isla Navarino",["www.exploraislanavarino.com"],0],["Guías de Turismo","General","JORGE BARBERO RODRIGUEZ",[],1],["Guías de Turismo","General","MIGUEL GALLARDO SARAOS",[],0],["Restaurantes y similares","Salón de Té o Café","CAFETERIA CHACHON",[],0],["Transporte de Pasajeros Vía Terrestre","Taxis de turismo","TRANSFER PUERTO WILLIAMS",[],1],["Restaurantes y similares","Restaurante","Restaurant Resto del Sur",[],0],["Servicios de Producción Artesanal","Artesanía Independiente","Mareuge Artesanías",[],0],["Alojamiento turístico","Centro de Turismo de Naturaleza o Lodge","Errante Ecolodge",["www.errantecolodge.com"],1],["Restaurantes y similares","Restaurante","Onashaga",[],0],["Turismo aventura","Observación de flora y fauna","DAP Antártica",["www.dapairline.com"],0],["Turismo aventura","Senderismo o hiking","DAP Antártica",["www.dapairline.com"],0],["Turismo aventura","Paseos Náuticos","DAP Antártica",["www.dapairline.com"],0],["Arriendo de Vehículos","Alquiler de bicicletas","turismo shila",["www.turismoshila.cl","www.turismoshila.com"],1],["Servicios deportivos","Arriendo de Equipos","turismo shila",["www.turismoshila.cl","www.turismoshila.com"],1],["Alojamiento turístico","Hotel","Hotel Forjadores del Cabo de Hornos",["www.ddn.cl"],1],["Turismo aventura","Canotaje","Errante Kayak",["www.errantecolodge.com"],1],["Turismo aventura","Cicloturismo","Errante Ecolodge",["www.errantecolodge.com"],1],["Turismo aventura","Excursionismo o trekking","Errante Ecolodge",["www.errantecolodge.com"],1],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","Errante Ecolodge",["www.errantecolodge.com"],1],["Transporte de Pasajeros Vía Terrestre","Taxis de turismo","Errante Ecolodge",["www.errantecolodge.com"],1],["Turismo aventura","Senderismo o hiking","ERRANTE ECOLODGE",["www.errantecolodge.com"],1],["Agencia de viajes","Receptiva","Turismo en el fin del mundo",["www.ddn.cl"],1],["Restaurantes y similares","Restaurante","Casa Bagual",["www.casabagual.com"],0],["Arriendo de Vehículos","Alquiler de automóviles","navarino beaver",[],0],["Alojamiento turístico","Hotel","HOTEL FIO FIO",[],0],["Alojamiento turístico","Bed and Breakfast, Alojamiento Familiar u Hospedaje Rural","Hospedaje Puerto Williams",[],0],["Tour operador","Receptivo","Refugio Tour Operador",[],0],["Restaurantes y similares","Restaurante","Wulaia Restaurante",[],0],["Restaurantes y similares","Restaurante","Dientes de Navarino",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","CALETA UNION",[],1],["Servicios de Souvenir","Souvenirs","Comercial Alpina",[],0],["Restaurantes y similares","Restaurante","Worus Resto-Bar",[],1],["Guías de Turismo","Especializado en Turismo Aventura","Javier Nicolás Estay Vergara",[],0],["Tour operador","Receptivo y emisivo","Serendipia Entre Islas Sur",["www.serendipia-sailing.com"],0],["Turismo aventura","Paseos Náuticos","Serendipia sailing",["www.serendipia-sailing.com"],1],["Guías de Turismo","Especializado en Turismo Aventura","Jorge Barbero Rodriguez",[],1],["Guías de Turismo","General","Fernanda Andrea Guelnao Parada",[],1],["Turismo aventura","Senderismo o hiking","Antarctica21",["www.antarctica21.com"],1],["Restaurantes y similares","Restaurante","Resto del Sur",[],0],["Tour operador","Receptivo y emisivo","Cape Horn Adventures",["www.capehornadventures.com"],0],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","Errante Experience",["www.errantecolodge.com"],1],["Guías de Turismo","General","Maurice Van de Maele Bello",[],0],["Servicios de Souvenir","Souvenirs","Meraki SpA",["www.tienditameraki.cl"],0],["Guías de Turismo","Especializado en Turismo Aventura","MANUEL ULLOA MANCILLA",[],0],["Guías de Turismo","General","Samantha Brunatto Ramírez",[],0],["Servicios de Souvenir","Souvenirs","Lauta Souvenir",[],0],["Arriendo de Vehículos","Alquiler de automóviles","TURISMO ANTARTICA PUERTO WILLIAMS SPA",[],0],["Guías de Turismo","General","Nicolás Alexander Muñoz Yañez",[],1],["Guías de Turismo","Sitio","David Esteban Alday Chiguay",[],1],["Agencia de viajes","Receptiva y emisiva","turismo en el fin del mundo",["www.ddn.cl"],1],["Tour operador","Receptivo y emisivo","turismo en el fin del mundo",["www.ddn.cl"],1],["Restaurantes y similares","Comida Rápida","Pizzalogia",["www.pizzalogia.cl"],0],["Servicios de Producción Artesanal","Artesanía Tradicional y/o Contemporánea","Luna de Chocolate",[],1],["Guías de Turismo","Especializado en Excursionismo o Trekking (con certificación nacional o internacional)","Catalina Adriana Filgueira Muñoz",[],1],["Restaurantes y similares","Salón de Té o Café","Mi Café en Upushwea",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Jonatan Cecchi",[],1],["Tour operador","Domestico o interno","Errante Experience",["www.errantecolodge.com"],0],["Guías de Turismo","General","Absalon Andres Torres Cartes",[],1],["Restaurantes y similares","Salón de Té o Café","Campero, cafetería",[],1]],"2026":[["Turismo aventura","Excursionismo o trekking","TURISMO AVENTURA SHILA - EXCURSIONISMO O TREKKING",["www.turismoshila.cl","www.turismoshila.com"],1],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","WULAIA EXPEDICIONES - TRANSPORTE MARITIMO",[],0],["Alojamiento turístico","Centro de Turismo de Naturaleza o Lodge","The Cormorant at 55 South Lodge",["www.lakutaia.cl"],1],["Guías de Turismo","Local","jorge caros lara",[],1],["Guías de Turismo","Especializado en Turismo Aventura","JOHN ALAN CANO ARIAS",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Carlos Vega Onetto",[],0],["Alojamiento turístico","Hostal","HOSTAL AKAINIJ",["www.turismoakainij.cl"],0],["Alojamiento turístico","Hostal","HOSTAL MIRAMAR",[],0],["Alojamiento turístico","Hostal","HOSTAL PUSAKI",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","REFUGIO EL PADRINO",["www.ecoaldeaelpadrino.cl"],0],["Alojamiento turístico","Hostal","HOSTAL PASO MC KINLAY",["www.hostalpasomckinlay.cl"],0],["Tour operador","Domestico o interno","Antarctica21",["www.antarctica21.com"],1],["Alojamiento turístico","Hostal","HOSTAL CABO DE HORNOS",[],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","TURISMO AVENTURA SHILA - PESCA RECREATIVA",["www.turismoshila.cl","www.turismoshila.com"],1],["Tour operador","Receptivo y emisivo","TURISMO AVENTURA SHILA",["www.turismoshila.cl","www.turismoshila.com"],1],["Tour operador","Receptivo y emisivo","ONAISIN TRAVELS",["www.onaisintravel.com"],0],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","The Cormorant at 55 South - Pesca recreativa",["www.lakutaia.cl"],1],["Tour operador","Receptivo y emisivo","AGENCIA DE VIAJES DAP ANTARTICA LTDA.",["www.dap.cl"],1],["Turismo aventura","Observación de flora y fauna","The Cormorant at 55 South - Observación de biodiversidad",["www.lakutaia.cl"],1],["Turismo aventura","Senderismo o hiking","The Cormorant at 55 South - Senderismo",["www.lakutaia.cl"],1],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","CRUCERO VIA AUSTRALIS",["www.australis.com"],1],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","CRUCERO GEO AUSTRALIS",["www.australis.com"],1],["Guías de Turismo","General","José González Calderon",[],0],["Alojamiento turístico","Hostal","Hostal Beagle",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Maurice Van de Maele Silva",[],0],["Tour operador","Receptivo","CRUCEROS AUSTRALIS S.A.",["www.australis.com"],1],["Tour operador","Receptivo","WULAIA EXPEDICIONES - TOUR OPERADOR",[],0],["Turismo aventura","Cicloturismo","WULAIA EXPEDICIONES - CICLOTURISMO",[],0],["Turismo aventura","Paseos Náuticos","WULAIA EXPEDICIONES - PASEOS NAUTICOS",[],0],["Turismo aventura","Senderismo o hiking","CRUCEROS AUSTRALIS S.A. - SENDERISMO o HIKING",["www.australis.com"],1],["Alojamiento turístico","Bed and Breakfast, Alojamiento Familiar u Hospedaje Rural","YAGAN B&B HOSPEDAJE FAMILIAR",["www.hostalyagan.cl"],0],["Restaurantes y similares","Salón de Té o Café","Puerto Luisa Café",[],0],["Alojamiento turístico","Hostal","HOSTAL COIRON",[],0],["Turismo aventura","Actividades Ecuestres - Cabalgatas","The Cormorant at 55 South Cabalgatas",["www.lakutaia.cl"],1],["Guías de Turismo","Local","Denis Chevallay",[],0],["Guías de Turismo","Local","CONSTANZA PORTUS",[],0],["Turismo aventura","Canotaje","Explora Isla Navarino",["www.exploraislanavarino.com"],1],["Turismo aventura","Excursionismo o trekking","Explora Isla Navarino",["www.exploraislanavarino.com"],1],["Tour operador","Receptivo y emisivo","Explora Isla Navarino",["www.exploraislanavarino.com"],1],["Guías de Turismo","General","JORGE BARBERO RODRIGUEZ",[],0],["Guías de Turismo","General","MIGUEL GALLARDO SARAOS",[],0],["Restaurantes y similares","Salón de Té o Café","CAFETERIA CHACHON",[],0],["Transporte de Pasajeros Vía Terrestre","Taxis de turismo","TRANSFER PUERTO WILLIAMS",[],1],["Restaurantes y similares","Restaurante","Restaurant Resto del Sur",[],0],["Servicios de Producción Artesanal","Artesanía Independiente","Mareuge Artesanías",[],0],["Alojamiento turístico","Centro de Turismo de Naturaleza o Lodge","Errante Ecolodge",["www.errantecolodge.com"],1],["Restaurantes y similares","Restaurante","Onashaga",[],0],["Turismo aventura","Observación de flora y fauna","DAP Antártica",["www.dapairline.com"],1],["Turismo aventura","Senderismo o hiking","DAP Antártica",["www.dapairline.com"],1],["Turismo aventura","Paseos Náuticos","DAP Antártica",["www.dapairline.com"],0],["Arriendo de Vehículos","Alquiler de bicicletas","turismo shila",["www.turismoshila.cl","www.turismoshila.com"],1],["Servicios deportivos","Arriendo de Equipos","turismo shila",["www.turismoshila.cl","www.turismoshila.com"],1],["Alojamiento turístico","Hotel","Hotel Forjadores del Cabo de Hornos",["www.ddn.cl"],0],["Turismo aventura","Canotaje","Errante Kayak",["www.errantecolodge.com"],0],["Turismo aventura","Cicloturismo","Errante Ecolodge",["www.errantecolodge.com"],1],["Turismo aventura","Excursionismo o trekking","Errante Ecolodge",["www.errantecolodge.com"],1],["Turismo aventura","Pesca Recreativa - Pesca con Mosca","Errante Ecolodge",["www.errantecolodge.com"],1],["Transporte de Pasajeros Vía Terrestre","Taxis de turismo","Errante Ecolodge",["www.errantecolodge.com"],0],["Turismo aventura","Senderismo o hiking","ERRANTE ECOLODGE",["www.errantecolodge.com"],1],["Agencia de viajes","Receptiva","Turismo en el fin del mundo",["www.ddn.cl"],0],["Restaurantes y similares","Restaurante","Casa Bagual",["www.casabagual.com"],0],["Arriendo de Vehículos","Alquiler de automóviles","navarino beaver",[],0],["Alojamiento turístico","Hotel","HOTEL FIO FIO",[],0],["Alojamiento turístico","Bed and Breakfast, Alojamiento Familiar u Hospedaje Rural","Hospedaje Puerto Williams",[],0],["Tour operador","Receptivo","Refugio Tour Operador",[],0],["Restaurantes y similares","Restaurante","Wulaia Restaurante",[],0],["Restaurantes y similares","Restaurante","Dientes de Navarino",[],0],["Alojamiento turístico","Hostel o Albergue (Refugio)","CALETA UNION",[],1],["Servicios de Souvenir","Souvenirs","Comercial Alpina",[],0],["Restaurantes y similares","Restaurante","Worus Resto-Bar",[],1],["Guías de Turismo","Especializado en Turismo Aventura","Javier Nicolás Estay Vergara",[],0],["Tour operador","Receptivo y emisivo","Serendipia Entre Islas Sur",["www.serendipia-sailing.com"],1],["Turismo aventura","Paseos Náuticos","Serendipia sailing",["www.serendipia-sailing.com"],1],["Guías de Turismo","Especializado en Turismo Aventura","Jorge Barbero Rodriguez",[],0],["Guías de Turismo","General","Fernanda Andrea Guelnao Parada",[],1],["Turismo aventura","Senderismo o hiking","Antarctica21",["www.antarctica21.com"],1],["Restaurantes y similares","Restaurante","Resto del Sur",[],0],["Tour operador","Receptivo y emisivo","Cape Horn Adventures",["www.capehornadventures.com"],0],["Transporte de pasajeros por vía Marítima","Transporte Marítimo","Errante Experience",["www.errantecolodge.com"],1],["Guías de Turismo","General","Maurice Van de Maele Bello",[],0],["Servicios de Souvenir","Souvenirs","Meraki SpA",["www.tienditameraki.cl"],0],["Guías de Turismo","Especializado en Turismo Aventura","MANUEL ULLOA MANCILLA",[],1],["Guías de Turismo","General","Samantha Brunatto Ramírez",[],1],["Servicios de Souvenir","Souvenirs","Lauta Souvenir",[],0],["Arriendo de Vehículos","Alquiler de automóviles","TURISMO ANTARTICA PUERTO WILLIAMS SPA",[],1],["Guías de Turismo","General","Nicolás Alexander Muñoz Yañez",[],1],["Guías de Turismo","Sitio","David Esteban Alday Chiguay",[],1],["Agencia de viajes","Receptiva y emisiva","turismo en el fin del mundo",["www.ddn.cl"],0],["Tour operador","Receptivo y emisivo","turismo en el fin del mundo",["www.ddn.cl"],0],["Restaurantes y similares","Comida Rápida","Pizzalogia",["www.pizzalogia.cl"],0],["Servicios de Producción Artesanal","Artesanía Tradicional y/o Contemporánea","Luna de Chocolate",[],0],["Guías de Turismo","Especializado en Excursionismo o Trekking (con certificación nacional o internacional)","Catalina Adriana Filgueira Muñoz",[],0],["Restaurantes y similares","Salón de Té o Café","Mi Café en Upushwea",[],0],["Guías de Turismo","Especializado en Turismo Aventura","Jonatan Cecchi",[],1],["Tour operador","Domestico o interno","Errante Experience",["www.errantecolodge.com"],1],["Guías de Turismo","General","Absalon Andres Torres Cartes",[],1],["Restaurantes y similares","Salón de Té o Café","Campero, cafetería",[],0],["Guías de Turismo","General","Albert Savaria Monges",["https://www.instagram.com/hanush.cl"],1],["Guías de Turismo","Local","David Esteban Alday Chiguay",[],1],["Restaurantes y similares","Restaurante","Bistró del Sur",[],1],["Tour operador","Receptivo y emisivo","Ruta Extremo Sur",[],0],["Guías de Turismo","General","luis alberto Tiznado",[],1],["Turismo aventura","Paseos Náuticos","Yates Chile",["www.yateschile.com"],1],["Restaurantes y similares","Restaurante","Mi Café en Upushwea",[],1],["Turismo aventura","Observación de flora y fauna","Antarctica21",["www.antarctica21.com"],1],["Guías de Turismo","Especializado en Senderismo o Hiking (con certificación nacional o internacional)","Carolina Andrea Wilson",[],1],["Guías de Turismo","Especializado en Turismo Aventura","JORGE CAROS",[],1]]};const PYS=['2023','2024','2025','2026'];const PYL={'2023':'Oct. 2023','2024':'Oct. 2024','2025':'Nov. 2025','2026':'2026'};
+let pY='2026',pT='',pV='',pM='v';
+const nrmP=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const PTS=[...new Set(PYS.flatMap(y=>PRY[y].map(r=>r[0])))].sort((a,b)=>PRY['2026'].filter(r=>r[0]===b).length-PRY['2026'].filter(r=>r[0]===a).length||a.localeCompare(b,'es'));
+$('pT').innerHTML+=PTS.map(t=>`<option>${esc(t)}</option>`).join('');
+$('pY').innerHTML=PYS.map(y=>`<button data-y="${y}" aria-pressed="${y===pY}">${y}</button>`).join('');
+const pct=(a,b)=>b?(a/b*100).toFixed(1).replace('.',',')+'%':'–';const sg=v=>(v>0?'+':'')+v;
+const hrefP=u=>/^https?:/.test(u)?u:'https://'+u;
+function pevo(){const W=Math.max(380,$('pevo').clientWidth-26),H=190,L0=34,R=8,T0=16,B=26;
+ const tt=PYS.map(y=>PRY[y].filter(r=>!pT||r[0]===pT)),tot=tt.map(a=>a.length),vig=tt.map(a=>a.filter(r=>r[4]).length);
+ const mx=Math.max(...tot,1)*1.12,yy=v=>T0+(H-T0-B)*(1-v/mx),gw=(W-L0-R)/4,bw=Math.min(46,gw*.3);let g='';
+ for(let i=0;i<=4;i++){const v=mx/4*i;g+=`<line x1="${L0}" x2="${W-R}" y1="${yy(v)}" y2="${yy(v)}" stroke="rgba(255,255,255,.1)"/><text x="${L0-5}" y="${yy(v)+4}" text-anchor="end" font-size="11" fill="#c3d6ef">${Math.round(v)}</text>`}
+ PYS.forEach((y,i)=>{const cx=L0+gw*(i+.5),on=y===pY;
+  g+=`<rect x="${cx-bw-2}" y="${yy(tot[i])}" width="${bw}" height="${yy(0)-yy(tot[i])}" fill="#8a97a8" opacity="${on?1:.7}"/><rect x="${cx+2}" y="${yy(vig[i])}" width="${bw}" height="${yy(0)-yy(vig[i])}" fill="#3fa66b" opacity="${on?1:.75}"/>`+
+  `<text x="${cx-bw/2-2}" y="${yy(tot[i])-4}" text-anchor="middle" font-size="12" fill="#e8f1fb">${tot[i]}</text><text x="${cx+bw/2+2}" y="${yy(vig[i])-4}" text-anchor="middle" font-size="12" font-weight="600" fill="#9be3b4">${vig[i]}</text>`+
+  `<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="${on?'#fff':'#c3d6ef'}" font-weight="${on?700:400}">${PYL[y]}</text><rect x="${cx-gw/2}" y="${T0}" width="${gw}" height="${H-T0}" fill="transparent" style="cursor:pointer" data-y="${y}"><title>${PYL[y]}: ${tot[i]} registros, ${vig[i]} vigentes (${pct(vig[i],tot[i])})</title></rect>`});
+ $('pevs').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Registros totales y vigentes por año">${g}</svg>`;
+ $('pevs').querySelectorAll('rect[data-y]').forEach(r=>r.addEventListener('click',()=>setY(r.dataset.y)));}
+function pmat(){const val=(y,t)=>PRY[y].filter(r=>(!t||r[0]===t)&&(pM==='t'||r[4])).length;const mx=Math.max(1,...PTS.flatMap(t=>PYS.map(y=>val(y,t))));
+ $('pmt').textContent='Registros por tipo de servicio y año · '+(pM==='v'?'vigentes':'total');
+ const row=(t,lab,cls)=>{const v=PYS.map(y=>val(y,t)),d=v[3]-v[0];return `<tr class="${cls}" data-t="${esc(t)}"><td>${lab}</td>${v.map((x,i)=>`<td class="yc${PYS[i]===pY?' cur':''}"><i style="width:${cls==='r'?x/mx*100:0}%"></i><span>${x}</span></td>`).join('')}<td class="${d>0?'up':d<0?'dn':''}">${sg(d)}</td></tr>`};
+ $('pmtab').innerHTML=`<thead><tr><th>Tipo de servicio</th>${PYS.map(y=>`<th>${y}</th>`).join('')}<th>Δ</th></tr></thead><tbody>${PTS.map(t=>row(t,esc(t),'r'+(pT===t?' on':''))).join('')}</tbody><tfoot>${row('','Total','')}</tfoot>`;
+ $('pmtab').querySelectorAll('tr.r').forEach(tr=>tr.addEventListener('click',()=>{pT=pT===tr.dataset.t?'':tr.dataset.t;$('pT').value=pT;pupd()}));}
+function setY(y){pY=y;$('pY').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===y));pupd()}
+function pupd(){const R=PRY[pY],base=R.filter(r=>!pT||r[0]===pT),fl=base.filter(r=>pV===''||String(r[4])===pV);
+ const q=nrmP($('pq').value.trim());const vis=fl.filter(r=>!q||nrmP(r[2]+' '+r[1]+' '+r[0]).includes(q));
+ const v=base.filter(r=>r[4]).length,iy=PYS.indexOf(pY);
+ $('pk1h').textContent='Registros de prestadores '+PYL[pY].toLowerCase();$('pk1').textContent=fmt(fl.length);$('pk1s').textContent=(pT||'Todos los servicios')+(pV===''?'':pV==='1'?' · vigentes':' · no vigentes');
+ $('pk2').textContent=pct(v,base.length);$('pk2s').textContent=`${v} vigentes · ${base.length-v} no vigentes`;
+ if(iy>0){const pv=PRY[PYS[iy-1]].filter(r=>(!pT||r[0]===pT)&&r[4]).length,d=v-pv;$('pk3').textContent=pv?(d>=0?'+':'')+(d/pv*100).toFixed(1).replace('.',',')+'%':'–';$('pk3s').textContent=`${pv} vigentes en ${PYS[iy-1]} → ${v} en ${pY} (${sg(d)})`}
+ else{const v6=PRY['2026'].filter(r=>(!pT||r[0]===pT)&&r[4]).length;$('pk3').textContent='–';$('pk3s').textContent=`Primer año de la serie · 2023→2026: ${v} → ${v6} vigentes`}
+ $('plt').textContent=`Listado de prestadores ${pY} (${vis.length})`;
+ $('ptab').querySelector('tbody').innerHTML=vis.slice().sort((a,b)=>b[4]-a[4]||a[2].localeCompare(b[2],'es')).map(r=>`<tr><td>${esc(r[2])}</td><td>${esc(r[0])}<br><span style="color:var(--mute)">${esc(r[1])}</span></td><td>${r[3].map(u=>`<a href="${esc(hrefP(u))}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').replace(/^www\./,''))}</a>`).join('')||'<span style="color:var(--mute)">–</span>'}</td><td><span class="vg ${r[4]?'vy':'vn'}">${r[4]?'Vigente':'No vigente'}</span></td></tr>`).join('')||'<tr><td colspan="4">Sin resultados</td></tr>';
+ pevo();pmat();}
+$('pY').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setY(b.dataset.y)));
+$('pM').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pM=b.dataset.m;$('pM').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));pmat()}));
+$('pT').addEventListener('change',e=>{pT=e.target.value;pupd()});$('pV').addEventListener('change',e=>{pV=e.target.value;pupd()});$('pq').addEventListener('input',pupd);
+window.addEventListener('resize',()=>{if(document.body.classList.contains('tab5'))pevo()});
+function tab(n){document.body.classList.toggle('tab5',n===5);$('tb5').setAttribute('aria-selected',n===5);if(n===5)pupd();
+ document.body.classList.toggle('tab4',n===4);$('tb1').setAttribute('aria-selected',n===1);$('tb4').setAttribute('aria-selected',n===4);
+ if(n===4){initEmap();setTimeout(()=>{emap&&emap.invalidateSize();eupd()},60)}
+else if(map)setTimeout(()=>map.invalidateSize(),60)}
+$('tb1').addEventListener('click',()=>tab(1));$('tb4').addEventListener('click',()=>tab(4));$('tb5').addEventListener('click',()=>tab(5));
+update();tab(4);window.addEventListener('resize',()=>{if(document.body.classList.contains('tab4'))eevo()});
+}</script></body></html>

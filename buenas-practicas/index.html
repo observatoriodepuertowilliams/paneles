@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indicadores de turismo sostenible · Buenas prácticas en Latinoamérica</title>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+:root{color-scheme:dark;--bg:#041a3d;--panel:#072a5c;--edge:#1b4683;--ink:#fff;--mute:#c3d6ef;--acc:#7cc4f2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Calibri,Carlito,"Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.logos{display:flex;align-items:center;gap:24px;background:#fff;margin:6px 6px 0;padding:3px 22px;height:56px;border:1px solid var(--edge)}
+.logos img{height:42px;width:auto;display:block}.logos{justify-content:space-between}.rlogos{display:flex;align-items:center;gap:22px}.logos img.unmsm{height:52px}@media (max-width:600px){.logos{height:auto;flex-wrap:wrap;justify-content:center;gap:10px;padding:4px 10px}.logos img{height:30px}.logos img.unmsm{height:34px}}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;border:1px solid var(--edge);background:var(--panel);margin:6px 6px 0}
+.logo{width:58px;display:grid;place-items:center;border-right:1px solid var(--edge)}
+.ttl{padding:6px 14px;display:flex;flex-direction:column;justify-content:center}.ttl h1{margin:0;font-weight:400;font-size:clamp(18px,1.75vw,23px);line-height:1.15}.ttl p{margin:2px 0 0;font-size:15px;color:var(--mute)}
+.sels{display:flex;flex-wrap:wrap}.sel{border-left:1px solid var(--edge);padding:6px 12px;min-width:140px;display:flex;flex-direction:column;justify-content:center}
+.sel label{font-size:15px}.sel select{font:16px Calibri,Carlito,"Source Sans 3",sans-serif;background:transparent;color:var(--mute);border:0;padding:2px 0;min-height:30px;cursor:pointer;max-width:230px}.sel select option,.sel select optgroup{background:var(--panel);color:var(--ink)}
+select:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(200px,.62fr) minmax(0,1.6fr) minmax(0,1.55fr);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:6px;padding:6px;height:calc(100vh - 134px);min-height:720px}
+.card{background:var(--panel);border:1px solid var(--edge);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 10px;overflow:hidden}
+.card .h{font-size:15px;line-height:1.25}.card .n{font-weight:300;font-size:clamp(30px,2.9vw,39px);line-height:1.05;margin:3px 0;font-variant-numeric:tabular-nums}.card .s{font-size:14.5px;color:var(--mute)}
+.kp{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}.kp .card{flex:1 0 auto;padding:6px 10px}.kp .card>.s{align-self:stretch}
+#mapc{grid-column:2;grid-row:1;position:relative;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}#map{position:relative;flex:1 1 auto;min-height:0;width:100%;background:#b9d7ec}
+.leaflet-container{background:#b9d7ec;font:inherit}.leaflet-bar a{background:#072a5c;color:var(--ink);border-color:var(--edge)}
+.leaflet-tooltip{background:#041a3d;color:#fff;border:1px solid var(--edge);font:15px Calibri,Carlito,"Source Sans 3",sans-serif}.leaflet-tooltip:before{display:none}
+.mlg{background:#041a3d;border-top:1px solid var(--edge);padding:5px 10px 6px;font-size:13px;line-height:1.4;text-align:left;display:flex;flex-wrap:wrap;column-gap:14px;row-gap:1px;width:100%}.mlg b{flex-basis:100%}.mlg .nt{flex-basis:100%;color:var(--mute)}
+.mlg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #fff}
+.attr{display:none;position:absolute;right:0;bottom:0;z-index:500;background:rgba(4,26,61,.85);color:var(--mute);font-size:12px;padding:1px 6px}
+.mid{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-height:0}
+.mid .card,#lst{justify-content:flex-start;align-items:stretch;text-align:left;overflow:auto}
+#lst{grid-column:3;grid-row:1/3}
+.ct{font-size:15px;color:var(--acc);font-weight:600;margin:0 0 6px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mute);margin:0 0 8px}.leg i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-2px}
+.ab{display:grid;grid-template-columns:120px minmax(0,1fr) 32px;gap:8px;align-items:center;margin:6px 0;font:15px Calibri,Carlito,"Source Sans 3",sans-serif;background:none;border:0;color:var(--ink);text-align:left;padding:3px;cursor:pointer;width:100%}
+.ab:hover,.ab.on{background:rgba(124,196,242,.14)}.ab .tr{display:flex;height:16px;background:rgba(255,255,255,.06)}.ab .tr s{display:block;height:100%;text-decoration:none}.ab b{text-align:right}
+.cr{display:grid;grid-template-columns:28px minmax(0,1fr) 22px;gap:6px;align-items:center;font:14.5px/1.3 Calibri,Carlito,"Source Sans 3",sans-serif;padding:3px;border:0;border-bottom:1px solid rgba(124,196,242,.1);background:none;color:var(--ink);text-align:left;cursor:pointer;width:100%}
+.cr:hover,.cr.on{background:rgba(124,196,242,.14)}.cr .k{color:var(--mute);text-align:right}.cr b{text-align:right}
+.cr .sq{display:inline-block;width:8px;height:8px;margin-right:5px}
+#q{background:var(--bg);color:var(--ink);border:1px solid var(--edge);font:15px Calibri,Carlito,"Source Sans 3",sans-serif;padding:6px 8px;width:100%;margin-bottom:8px}
+.it{border:1px solid var(--edge);border-left:4px solid var(--acc);padding:7px 9px;margin:0 0 7px;background:rgba(4,26,61,.35)}
+.it .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:3px}
+.it .chip{font-size:12.5px;font-weight:600;padding:0 6px;border-radius:9px;color:#041a3d}
+.it .ind{font-size:16px;line-height:1.3;margin:2px 0 4px}
+.it .bp{font-size:14.5px;color:var(--mute);line-height:1.35}.it .bp b{color:#fff;font-weight:600}
+.it a{color:var(--acc);font-size:14.5px}
+.it .ref{font-size:12.5px;color:#f4b942}
+.reset{background:none;border:1px solid var(--edge);color:var(--acc);font:15px Calibri,Carlito,"Source Sans 3",sans-serif;padding:3px 8px;cursor:pointer;margin-top:4px}
+@media (max-width:1100px){.top{grid-template-columns:auto minmax(0,1fr)}.sels{grid-column:1/-1;border-top:1px solid var(--edge)}.sel{flex:1 1 140px;border-left:0;border-right:1px solid var(--edge)}.grid{grid-template-columns:1fr;grid-template-rows:auto;height:auto}.kp,#mapc,#lst,.mid{grid-column:1;grid-row:auto}#mapc{height:460px}.kp{flex-direction:row;flex-wrap:wrap}.kp .card{flex:1 1 180px!important;min-height:100px}.mid{grid-template-columns:1fr}.mid .card{max-height:520px}#lst{max-height:900px}.sel select{max-width:none}}
+@media (max-width:900px){#map{min-height:360px}}.vw{position:absolute;top:8px;right:8px;z-index:600;display:flex;border:1px solid var(--edge)}.vw button{font:13.5px Calibri,Carlito,"Source Sans 3",sans-serif;background:#072a5c;color:var(--ink);border:0;padding:4px 10px;cursor:pointer}.vw button.on{background:var(--acc);color:#041a3d}#mlg{display:none!important}.plab span{position:absolute;transform:translateX(-50%);white-space:nowrap;font:700 12.5px Calibri,Carlito,"Source Sans 3",sans-serif;color:#13263d;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}</style></head><body>
+<div class="logos" role="group" aria-label="Instituciones participantes"><img src="logos/uss.png" alt="Universidad San Sebastián, Vinculación con el Medio"><span class="rlogos"><img src="logos/unfv.png" alt="Universidad Nacional Federico Villarreal"><img class="unmsm" src="logos/unmsm.png" alt="Universidad Nacional Mayor de San Marcos (UNMSM)"></span></div>
+<div class="top"><div class="logo" aria-hidden="true"><svg width="30" height="38" viewBox="0 0 30 38"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25 15 37 15 37s14-12 14-22.1C29 7.2 22.7 1 15 1z" fill="#7cc4f2"/><circle cx="15" cy="14.5" r="5.5" fill="#072a5c"/></svg></div>
+<div class="ttl"><h1>INDICADORES DE TURISMO SOSTENIBLE · BUENAS PRÁCTICAS EN CHILE, LATINOAMÉRICA Y DESTINOS INSULARES</h1><p>Matriz de buenas prácticas asociadas a los criterios e indicadores del Consejo Global de Turismo Sostenible (GSTC) · prioridad Chile, con referentes latinoamericanos, prácticas del Valle Sagrado (Perú) y referentes internacionales de destinos insulares</p></div>
+<div class="sels">
+<div class="sel"><label for="fA">Ámbito</label><select id="fA"><option value="">Todos</option></select></div>
+<div class="sel"><label for="fO">Origen</label><select id="fO"><option value="">Todos</option><option value="ch">Chile</option><option value="la">Latinoamérica</option><option value="vs">Valle Sagrado (Perú)</option><option value="in">Internacional insular</option></select></div>
+<div class="sel"><label for="fP">País</label><select id="fP"><option value="">Todos</option></select></div>
+<div class="sel"><label for="fC">Criterio GSTC</label><select id="fC"><option value="">Todos</option></select></div>
+</div></div>
+<main class="grid">
+<div class="kp">
+<div class="card"><div class="h">Indicadores GSTC con buena práctica</div><div class="n" id="k1">–</div><div class="s" id="k1s"></div></div>
+<div class="card"><div class="h">Criterios GSTC cubiertos</div><div class="n" id="k2">–</div><div class="s" id="k2s"></div></div>
+<div class="card"><div class="h">Casos de Chile</div><div class="n" id="k3">–</div><div class="s" id="k3s"></div></div>
+<div class="card"><div class="h">Prácticas de Latinoamérica</div><div class="n" id="k4">–</div><div class="s" id="k4s"></div></div>
+<div class="card"><div class="h">Referentes internacionales insulares</div><div class="n" id="k6">–</div><div class="s" id="k6s"></div></div>
+<div class="card"><div class="h">Destinos y documentos</div><div class="n" id="k5">–</div><div class="s" id="k5s"></div></div>
+<div class="card" style="flex:0 0 auto"><div class="s" style="font-size:13px;text-align:left"><b style="color:#fff">Criterio de lectura:</b> se prioriza evidencia chilena; se incorpora un referente latinoamericano cuando no se identificó evidencia pública local suficientemente directa para el indicador. Los referentes internacionales insulares complementan cada indicador con experiencias de islas de otros continentes. <button class="reset" id="rs">Quitar filtros</button></div></div>
+</div>
+<div class="card" id="mapc"><div class="vw" id="vw"><button data-v="am" class="on">Américas</button><button data-v="mu">Mundo</button></div><div id="map" role="region" aria-label="Mapa de buenas prácticas por destino"></div><div class="mlg" id="mlg" hidden></div><div class="attr">Límites: Natural Earth · ubicación referencial del destino</div></div>
+<div class="mid">
+<div class="card"><div class="ct">Buenas prácticas por ámbito y origen</div><div class="leg"><span><i style="background:#7cc4f2"></i>Chile</span><span><i style="background:#f4b942"></i>Latinoamérica</span><span><i style="background:#f26d8f"></i>Internacional insular</span></div><div id="cab"></div><div class="s" style="margin-top:8px;font-size:14px;text-align:left">Clic en un ámbito para filtrar.</div></div>
+<div class="card"><div class="ct" id="crt">Criterios GSTC</div><div id="ccr"></div></div>
+</div>
+<div class="card" id="lst"><div class="ct" id="lt">Indicadores y buenas prácticas</div><input id="q" type="search" placeholder="Buscar indicador, práctica, destino o institución…" aria-label="Buscar"><div id="items"></div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>{
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+const AC={'Sociocultural':'#ffa66b','Económico':'#f4b942','Gestión':'#7cc4f2','Medioambiental':'#6fcf8a'};const AO=['Sociocultural','Económico','Gestión','Medioambiental'];
+let D,fA='',fP='',fC='',fL='',fO='',map,CL;const OL={ch:'Chile',la:'Latinoamérica',vs:'Valle Sagrado (Perú)',in:'Internacional insular'};const ICOL={'España':'#9467bd','Seychelles':'#d62728','Malta':'#8c564b','Reino Unido':'#1f77b4','Ecuador':'#e6b800','Fiyi':'#17becf','Palaos':'#9c9c1a','Barbados':'#2ca02c','Maldivas':'#393b79','Portugal':'#c2185b'};
+fetch('matriz.json').then(r=>r.json()).then(d=>{D=d;D.R.forEach(r=>{r.o=r.in?'in':r.vs?'vs':r.p==='Chile'?'ch':'la';r.ref=r.o==='la'});init()});
+function init(){$('fA').innerHTML+=AO.map(a=>`<option>${a}</option>`).join('');
+ const pl=o=>[...new Set(D.R.filter(o).map(r=>r.p))].sort((a,b)=>a==='Chile'?-1:b==='Chile'?1:a.localeCompare(b,'es')).map(p=>`<option>${esc(p)}</option>`).join('');$('fP').innerHTML+=`<optgroup label="Chile y Latinoamérica">${pl(r=>!r.in)}</optgroup><optgroup label="Internacional insular">${pl(r=>r.in&&r.p!=='Ecuador')}</optgroup>`;
+ const crs=[...new Map(D.R.map(r=>[r.nc,[r.nc,r.cr,r.a]])).values()].sort((a,b)=>a[0]-b[0]);
+ $('fC').innerHTML+=AO.map(a=>`<optgroup label="${a}">${crs.filter(c=>c[2]===a).map(c=>`<option value="${c[0]}">${c[0]}. ${esc(c[1])}</option>`).join('')}</optgroup>`).join('');
+ [['fA',v=>{fA=v;fC=''}],['fO',v=>fO=v],['fP',v=>fP=v],['fC',v=>fC=v]].forEach(([id,f])=>$(id).addEventListener('change',e=>{f(e.target.value);fL='';upd();fitView()}));
+ $('vw').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+ $('q').addEventListener('input',list);$('rs').addEventListener('click',()=>{fA=fP=fC=fL=fO='';['fA','fO','fP','fC'].forEach(i=>$(i).value='');$('q').value='';upd();setView('am')});
+ initMap();upd();}
+const F=(o={})=>D.R.filter(r=>((o.a??fA)===''||r.a===(o.a??fA))&&((o.p??fP)===''||r.p===(o.p??fP))&&((o.c??fC)===''||r.nc===+(o.c??fC))&&((o.l??fL)===''||r.l===(o.l??fL))&&((o.o??fO)===''||r.o===(o.o??fO)));
+function upd(){$('fA').value=fA;$('fC').value=fC;const S=F();const ch=S.filter(r=>!r.ref).length;
+ const ni=new Set(S.map(r=>r.id)).size;$('k1').textContent=ni;$('k1s').textContent=`de 75 indicadores · ${S.length} buenas prácticas`;
+ const nc=new Set(S.map(r=>r.nc)).size;$('k2').textContent=nc;$('k2s').textContent='de 50 criterios con indicador asociado';
+ const chl=S.filter(r=>r.p==='Chile');$('k3').textContent=chl.length;$('k3s').textContent=`${pc(chl.length,S.length)} de las prácticas · ${new Set(chl.map(r=>r.l)).size} comunas chilenas`;
+ const lat=S.filter(r=>r.o==='la'||r.o==='vs');$('k4').textContent=lat.length;$('k4s').textContent=[...new Set(lat.map(r=>r.p))].join(' · ')||'—';
+ const int=S.filter(r=>r.in);$('k6').textContent=int.length;$('k6s').textContent=int.length?`${new Set(int.map(r=>r.l)).size} destinos insulares · ${new Set(int.map(r=>r.p)).size} países`:'—';
+ $('k5').textContent=new Set(S.map(r=>r.l)).size;$('k5s').textContent=`destinos · ${new Set(S.map(r=>r.u)).size} documentos de respaldo`;
+ abar();crit();drawMap();list();}
+function abar(){const S=F({a:''}),mx=Math.max(1,...AO.map(a=>S.filter(r=>r.a===a).length));
+ $('cab').innerHTML=AO.map(a=>{const x=S.filter(r=>r.a===a),c=x.filter(r=>r.o==='ch').length,n=x.filter(r=>r.in).length,l=x.length-c-n;return `<button class="ab${fA===a?' on':''}" data-a="${a}" title="${a}: ${c} Chile, ${l} Latinoamérica, ${n} internacional insular"><span><i style="display:inline-block;width:9px;height:9px;background:${AC[a]};margin-right:6px"></i>${a}</span><span class="tr"><s style="width:${100*c/mx}%;background:#7cc4f2"></s><s style="width:${100*l/mx}%;background:#f4b942"></s><s style="width:${100*n/mx}%;background:#f26d8f"></s></span><b>${x.length}</b></button>`}).join('');
+ $('cab').querySelectorAll('.ab').forEach(b=>b.addEventListener('click',()=>{fA=fA===b.dataset.a?'':b.dataset.a;fC='';fL='';upd()}));}
+function crit(){const S=F({c:''});const m=new Map();S.forEach(r=>{const k=r.nc;if(!m.has(k))m.set(k,{nc:k,cr:r.cr,a:r.a,n:0,ch:0,ni:0});const o=m.get(k);o.n++;if(r.o==='ch')o.ch++;if(r.in)o.ni++});
+ const rows=[...m.values()].sort((a,b)=>a.nc-b.nc);$('crt').textContent=`Criterios GSTC (${rows.length}) · buenas prácticas asociadas`;
+ $('ccr').innerHTML=rows.map(o=>`<button class="cr${fC===String(o.nc)?' on':''}" data-c="${o.nc}" title="${o.ch} de Chile, ${o.n-o.ch-o.ni} de Latinoamérica, ${o.ni} internacional insular"><span class="k">${o.nc}</span><span><i class="sq" style="background:${AC[o.a]}"></i>${esc(o.cr)}</span><b>${o.n}</b></button>`).join('');
+ $('ccr').querySelectorAll('.cr').forEach(b=>b.addEventListener('click',()=>{fC=fC===b.dataset.c?'':b.dataset.c;fL='';upd()}));}
+function list(){const S=F(),q=$('q').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const V=S.filter(r=>!q||[r.ind,r.cr,r.t,r.d,r.l,r.i,r.p].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q));
+ $('lt').textContent=`Buenas prácticas (${V.length})`+(fL?' · '+fL:'');
+ $('items').innerHTML=V.map(r=>{const desc=r.d.split(/ Su aplicación local| Este referente se incorpora/)[0];
+  return `<article class="it" style="border-left-color:${AC[r.a]}"><div class="m"><b style="color:#fff">#${r.id}</b><span class="chip" style="background:${AC[r.a]}">${esc(r.a)}</span><span>Criterio ${r.nc}: ${esc(r.cr)}</span></div>
+  <div class="ind">${esc(r.ind)}</div>
+  <div class="bp"><b>${esc(r.t)}</b> · ${esc(r.l)}${r.p!=='Chile'&&!r.l.includes(r.p)?' ('+esc(r.p)+')':''}${r.f?' · '+esc(r.f):''}<br>${esc(desc)}<br><span>${esc(r.i)}</span></div>
+  ${r.ref?'<div class="ref">Referente latinoamericano: sin evidencia chilena directa identificada</div>':''}${r.in?`<div class="ref" style="color:#f7a1b7">Referente internacional insular · ${esc(r.l)}${r.l.includes(r.p)?'':', '+esc(r.p)}</div>`:''}${r.vs?'<div class="ref" style="color:#c39bff">Buena práctica complementaria · Destino Valle Sagrado de los Incas (Cusco, Perú)</div>':''}
+  <a href="${esc(r.u)}" target="_blank" rel="noopener">Ver documento de respaldo ↗</a></article>`}).join('')||'<p class="s">Sin resultados para estos filtros.</p>';}
+function initMap(){if(!window.L){$('map').innerHTML='<p style="padding:16px">No se pudo cargar el mapa.</p>';return}
+ map=L.map('map',{attributionControl:false,minZoom:1,maxZoom:9,zoomSnap:.25});map.fitBounds([[-45,-112],[24,-60]]);
+ L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
+ fetch('mundo.json').then(r=>r.json()).then(G=>{L.geoJSON(G,{style:f=>({weight:.8,color:'#7d8a99',fillColor:['#f6e7c8','#dcebd3','#f3d9d6','#e2dcef','#f8f1c9','#d5e6ee'][f.properties.c||0],fillOpacity:1}),interactive:false}).addTo(map);CL&&CL.bringToFront&&0;drawMap()});
+ CL=L.layerGroup().addTo(map);}
+const DCOL={'Destinos turísticos de México':'#f4b942','Destinos costeros de México':'#ff9f43','Cantón de Heredia':'#6fcf8a','Cahuita, cantón de Talamanca':'#2fc4b2','Destinos y empresas turísticas de Costa Rica':'#ff7b6b','Playas y comunidades de Costa Rica':'#f27ac1','Provincia de Galápagos':'#fff07a'};
+function drawMap(){if(!map)return;CL.clearLayers();const S=F({l:''});const by={};S.forEach(r=>{(by[r.l]=by[r.l]||[]).push(r)});const mx=Math.max(1,...Object.values(by).map(a=>a.length));
+ Object.entries(by).sort((a,b)=>b[1].length-a[1].length).forEach(([l,a])=>{const ref=a[0].ref||a[0].vs,nat=D.NAT.includes(l),on=fL===l;
+  const m=L.circleMarker(D.C[l],{radius:5+13*Math.sqrt(a.length/mx),color:on?'#fff':'#041a3d',weight:on?3:1.5,fillColor:a[0].in?(ICOL[a[0].p]||'#f26d8f'):a[0].vs?'#c39bff':(ref?(DCOL[l]||'#f4b942'):'#7cc4f2'),fillOpacity:fL&&!on?.4:.95,dashArray:nat?'3 3':null}).addTo(CL);
+  m.bindTooltip(`<b>${esc(l)}</b>${ref&&!l.includes(a[0].p)?' · '+esc(a[0].p):''}${a[0].in?'<br>Referente internacional insular':''}<br>${a.length} buena${a.length>1?'s':''} práctica${a.length>1?'s':''}${nat?'<br>Alcance nacional (ubicación referencial)':''}`,{direction:'top'});
+  m.on('click',()=>{fL=fL===l?'':l;upd()})});
+ const PS=[...new Set(S.map(r=>r.p))];PS.forEach(p=>{let pos=D.PL[p],sm=!pos;if(p==='Chile')pos=[-33,-80.5];if(!pos){const r=S.find(r=>r.p===p);pos=D.C[r.l]}
+  L.marker(pos,{interactive:false,keyboard:false,icon:L.divIcon({className:'plab',html:`<span>${esc(p)}</span>`,iconSize:[0,0],iconAnchor:[0,sm?-14:0]})}).addTo(CL)});
+ $('mlg').innerHTML=`<b style="color:var(--acc)">Destinos con buenas prácticas</b><div><i style="background:#7cc4f2"></i>Chile (comunas)</div>${Object.entries(DCOL).map(([k,c])=>{const p=(D.R.find(r=>r.l===k)||{}).p;return `<div><i style="background:${c}"></i>${esc(k)}${p&&!k.includes(p)?' ('+esc(p)+')':''}</div>`}).join('')}<div><i style="background:#c39bff"></i>Valle Sagrado (Perú), complementaria</div><b style="color:var(--acc);margin-top:3px">Internacional insular (por país)</b>${Object.entries(ICOL).map(([k,c])=>`<div><i style="background:${c}"></i>${esc(k)}</div>`).join('')}<div class="nt">Tamaño: n.º de buenas prácticas · clic para filtrar · Límites: Natural Earth · ubicación referencial</div>`;map.invalidateSize();if(!window._fit){window._fit=1;map.fitBounds([[-45,-112],[24,-60]])}}
+function setView(v){if(!map)return;$('vw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='mu')map.fitBounds([[-48,-125],[62,180]],{animate:false});else map.fitBounds([[-45,-112],[24,-60]],{animate:false})}
+function fitView(){if(!map)return;const S=F({l:''});if(!S.length)return;const P=S.map(r=>D.C[r.l]);if(!fO&&!fP&&!fA&&!fC){setView('am');return}const b=L.latLngBounds(P);map.fitBounds(b.pad(.15),{maxZoom:5,animate:false});$('vw').querySelectorAll('button').forEach(x=>x.classList.remove('on'))}
+}</script></body></html>
