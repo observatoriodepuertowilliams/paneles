@@ -1,0 +1,22 @@
+name: Version en ingles del panel
+on:
+  push:
+    paths: ['.github/workflows/ingles.yml']
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar i18n.js y enlazarlo
+        run: |
+          echo 'aW1wb3J0IGx6bWEsYmFzZTY0LHBhdGhsaWIKYj0nJy5qb2luKCcnLmpvaW4ocGF0aGxpYi5QYXRoKCcuZ2l0aHViL2VuL3AlZC50eHQnJWkpLnJlYWRfdGV4dCgpLnNwbGl0KCkpIGZvciBpIGluIHJhbmdlKDEsNykpCnBhdGhsaWIuUGF0aCgnaTE4bi5qcycpLndyaXRlX2J5dGVzKGx6bWEuZGVjb21wcmVzcyhiYXNlNjQuYjY0ZGVjb2RlKGIpKSkKaD1wYXRobGliLlBhdGgoJ2luZGV4Lmh0bWwnKS5yZWFkX3RleHQoZW5jb2Rpbmc9J3V0Zi04JykKaWYgJ3NyYz0iaTE4bi5qcyInIG5vdCBpbiBoOgogICAgYXNzZXJ0IGguY291bnQoJzwvYm9keT4nKT09MQogICAgaD1oLnJlcGxhY2UoJzwvYm9keT4nLCc8c2NyaXB0IHNyYz0iaTE4bi5qcyI+PC9zY3JpcHQ+XG48L2JvZHk+JykKICAgIHBhdGhsaWIuUGF0aCgnaW5kZXguaHRtbCcpLndyaXRlX3RleHQoaCxlbmNvZGluZz0ndXRmLTgnKQp3PXBhdGhsaWIuUGF0aCgnc3cuanMnKTsgdy53cml0ZV90ZXh0KHcucmVhZF90ZXh0KCkucmVwbGFjZSgnb2JzZXJ2YXRvcmlvLXB3LXYyJywnb2JzZXJ2YXRvcmlvLXB3LXYzJykpCnByaW50KCdvaycsbGVuKGgpKQo=' | base64 -d > /tmp/fix.py
+          python3 /tmp/fix.py
+          sha256sum i18n.js
+          git rm -q -r .github/en .github/workflows/ingles.yml
+          git config user.name "observatoriodepuertowilliams"
+          git config user.email "observatoriodepuertowilliams@users.noreply.github.com"
+          git add -A
+          git commit -m "Version en ingles del panel (selector ES/EN)"
+          git push
