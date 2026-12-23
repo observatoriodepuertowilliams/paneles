@@ -1,6 +1,6 @@
 // Service worker del panel del Observatorio de Turismo Sostenible de Puerto Williams.
 // Red primero: siempre muestra lo más reciente y, sin señal, abre la última versión guardada.
-const CACHE = 'observatorio-pw-v2';
+const CACHE = 'observatorio-pw-v3';
 const BASE = ['./', 'index.html', 'maplibre-gl.js', 'maplibre-gl.css', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

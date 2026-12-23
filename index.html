@@ -2763,5 +2763,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 </script>
 <script>{const b=document.getElementById("sirvio"),ok=document.getElementById("sirvio-ok");let d=null;try{d=localStorage.getItem("obs-sirvio")}catch(e){}const fin=r=>{b.querySelectorAll("button").forEach(x=>x.disabled=true);ok.textContent=r==="si"?"¡Gracias! Nos ayuda a saber que el panel es útil.":"Gracias. Escríbenos qué te faltó a observatoriodepuertowilliams@gmail.com."};if(d)fin(d);b.addEventListener("click",e=>{const r=e.target.dataset&&e.target.dataset.r;if(!r)return;try{localStorage.setItem("obs-sirvio",r)}catch(e){}try{window.goatcounter&&window.goatcounter.count({path:"te-sirvio/"+r,title:"¿Te sirvió? "+r,event:true})}catch(e){}fin(r)})}</script>
 <script data-goatcounter="https://observatoriopuertowilliams.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>
