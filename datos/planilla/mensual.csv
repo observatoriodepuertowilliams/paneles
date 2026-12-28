@@ -1,0 +1,130 @@
+periodo,fecha,anio,mes,temporada,ferry_no_residentes,ferry_residentes,ferry_estado,cruceros_pasajeros,cruceros_recaladas,cruceros_estado,dientes_turistas,dientes_estado,oit_atenciones,oit_estado,ine_magallanes_llegadas,ine_estado
+ene-2016,2016-01-01,2016,1,2015-2016,171,74,validado,,,,,,,,,
+feb-2016,2016-02-01,2016,2,2015-2016,152,138,validado,,,,,,,,,
+mar-2016,2016-03-01,2016,3,2015-2016,158,84,validado,,,,,,,,,
+abr-2016,2016-04-01,2016,4,2015-2016,66,54,validado,,,,,,,,,
+may-2016,2016-05-01,2016,5,2015-2016,53,56,validado,,,,,,,,,
+jun-2016,2016-06-01,2016,6,2015-2016,44,63,validado,,,,,,,,,
+jul-2016,2016-07-01,2016,7,2016-2017,42,149,validado,,,,,,,,29244,validado
+ago-2016,2016-08-01,2016,8,2016-2017,33,54,validado,,,,,,,,26565,validado
+sep-2016,2016-09-01,2016,9,2016-2017,42,73,validado,,,,,,,,27727,validado
+oct-2016,2016-10-01,2016,10,2016-2017,72,84,validado,,,,,,,,43699,validado
+nov-2016,2016-11-01,2016,11,2016-2017,124,74,validado,,,,,,,,60540,validado
+dic-2016,2016-12-01,2016,12,2016-2017,203,98,validado,,,,,,,,64017,validado
+ene-2017,2017-01-01,2017,1,2016-2017,198,107,validado,,,,,,,,84910,validado
+feb-2017,2017-02-01,2017,2,2016-2017,150,112,validado,,,,,,,,80940,validado
+mar-2017,2017-03-01,2017,3,2016-2017,172,73,validado,,,,,,,,57510,validado
+abr-2017,2017-04-01,2017,4,2016-2017,98,30,validado,,,,,,,,36831,validado
+may-2017,2017-05-01,2017,5,2016-2017,29,26,validado,,,,,,,,21280,validado
+jun-2017,2017-06-01,2017,6,2016-2017,70,30,validado,,,,,,,,20227,validado
+jul-2017,2017-07-01,2017,7,2017-2018,95,94,validado,,,,,,,,24482,validado
+ago-2017,2017-08-01,2017,8,2017-2018,63,45,validado,,,,,,,,24771,validado
+sep-2017,2017-09-01,2017,9,2017-2018,56,24,validado,,,,,,,,30857,validado
+oct-2017,2017-10-01,2017,10,2017-2018,81,72,validado,,,,,,,,42867,validado
+nov-2017,2017-11-01,2017,11,2017-2018,187,31,validado,,,,,,,,61349,validado
+dic-2017,2017-12-01,2017,12,2017-2018,169,37,validado,,,,,,,,64015,validado
+ene-2018,2018-01-01,2018,1,2017-2018,225,25,validado,652,3,validado,,,,,88748,validado
+feb-2018,2018-02-01,2018,2,2017-2018,211,67,validado,75,2,validado,,,,,80622,validado
+mar-2018,2018-03-01,2018,3,2017-2018,242,56,validado,13,1,validado,,,,,59689,validado
+abr-2018,2018-04-01,2018,4,2017-2018,109,17,validado,0,0,validado,,,,,35991,validado
+may-2018,2018-05-01,2018,5,2017-2018,46,40,validado,0,0,validado,,,,,24725,validado
+jun-2018,2018-06-01,2018,6,2017-2018,49,30,validado,0,0,validado,,,,,19688,validado
+jul-2018,2018-07-01,2018,7,2018-2019,49,112,validado,0,0,validado,,,,,23010,validado
+ago-2018,2018-08-01,2018,8,2018-2019,35,42,validado,0,0,validado,,,,,21801,validado
+sep-2018,2018-09-01,2018,9,2018-2019,39,47,validado,0,0,validado,,,,,25606,validado
+oct-2018,2018-10-01,2018,10,2018-2019,70,36,validado,184,1,validado,,,,,39772,validado
+nov-2018,2018-11-01,2018,11,2018-2019,171,45,validado,96,2,validado,,,,,60798,validado
+dic-2018,2018-12-01,2018,12,2018-2019,210,45,validado,334,3,validado,,,,,62909,validado
+ene-2019,2019-01-01,2019,1,2018-2019,290,54,validado,145,5,por confirmar,,,,,84193,validado
+feb-2019,2019-02-01,2019,2,2018-2019,341,81,validado,184,3,validado,,,,,78776,validado
+mar-2019,2019-03-01,2019,3,2018-2019,242,43,validado,459,5,validado,,,,,54972,validado
+abr-2019,2019-04-01,2019,4,2018-2019,110,32,validado,0,0,validado,,,,,36540,validado
+may-2019,2019-05-01,2019,5,2018-2019,118,50,validado,0,0,validado,,,,,21489,validado
+jun-2019,2019-06-01,2019,6,2018-2019,74,35,validado,0,0,validado,,,,,18519,validado
+jul-2019,2019-07-01,2019,7,2019-2020,80,157,validado,0,0,validado,,,,,23355,validado
+ago-2019,2019-08-01,2019,8,2019-2020,55,64,validado,0,0,validado,,,,,24870,validado
+sep-2019,2019-09-01,2019,9,2019-2020,54,46,validado,0,0,validado,,,,,25069,validado
+oct-2019,2019-10-01,2019,10,2019-2020,100,44,validado,0,0,validado,,,,,32913,validado
+nov-2019,2019-11-01,2019,11,2019-2020,187,71,validado,336,4,por confirmar,,,,,52231,validado
+dic-2019,2019-12-01,2019,12,2019-2020,203,48,validado,65,1,validado,,,,,57041,validado
+ene-2020,2020-01-01,2020,1,2019-2020,340,81,validado,351,5,validado,,,,,74997,validado
+feb-2020,2020-02-01,2020,2,2019-2020,269,131,validado,0,0,validado,,,,,73078,validado
+mar-2020,2020-03-01,2020,3,2019-2020,146,51,validado,183,2,validado,,,,,29819,validado
+abr-2020,2020-04-01,2020,4,2019-2020,4,12,validado,0,0,validado,,,,,289,validado
+may-2020,2020-05-01,2020,5,2019-2020,8,39,validado,0,0,validado,,,,,1324,validado
+jun-2020,2020-06-01,2020,6,2019-2020,14,21,validado,0,0,validado,,,,,1642,validado
+jul-2020,2020-07-01,2020,7,2020-2021,24,35,validado,0,0,validado,,,,,966,validado
+ago-2020,2020-08-01,2020,8,2020-2021,35,57,validado,0,0,validado,,,,,1167,validado
+sep-2020,2020-09-01,2020,9,2020-2021,20,17,validado,0,0,validado,,,,,2186,validado
+oct-2020,2020-10-01,2020,10,2020-2021,35,9,validado,0,0,validado,,,,,956,validado
+nov-2020,2020-11-01,2020,11,2020-2021,21,19,validado,0,0,validado,,,,,1552,validado
+dic-2020,2020-12-01,2020,12,2020-2021,20,19,validado,0,0,validado,,,,,2276,validado
+ene-2021,2021-01-01,2021,1,2020-2021,51,93,validado,0,0,validado,,,,,3692,validado
+feb-2021,2021-02-01,2021,2,2020-2021,101,94,validado,0,0,validado,,,,,8829,validado
+mar-2021,2021-03-01,2021,3,2020-2021,113,95,validado,0,0,validado,,,,,7300,validado
+abr-2021,2021-04-01,2021,4,2020-2021,98,69,validado,0,0,validado,,,,,4040,validado
+may-2021,2021-05-01,2021,5,2020-2021,67,69,validado,0,0,validado,,,,,2546,validado
+jun-2021,2021-06-01,2021,6,2020-2021,57,63,validado,0,0,validado,,,,,3305,validado
+jul-2021,2021-07-01,2021,7,2021-2022,83,185,validado,0,0,validado,,,,,4186,validado
+ago-2021,2021-08-01,2021,8,2021-2022,68,110,validado,0,0,validado,,,,,5070,validado
+sep-2021,2021-09-01,2021,9,2021-2022,71,68,validado,0,0,validado,,,,,9199,validado
+oct-2021,2021-10-01,2021,10,2021-2022,78,77,validado,0,0,validado,,,,,12573,validado
+nov-2021,2021-11-01,2021,11,2021-2022,109,44,validado,264,3,por confirmar,,,,,15128,validado
+dic-2021,2021-12-01,2021,12,2021-2022,141,53,validado,91,1,validado,,,,,17655,validado
+ene-2022,2022-01-01,2022,1,2021-2022,248,107,validado,264,4,validado,,,,,28868,validado
+feb-2022,2022-02-01,2022,2,2021-2022,291,118,validado,167,2,validado,,,,,30146,validado
+mar-2022,2022-03-01,2022,3,2021-2022,201,113,validado,149,3,por confirmar,,,,,17901,validado
+abr-2022,2022-04-01,2022,4,2021-2022,46,43,validado,46,1,validado,,,,,11958,validado
+may-2022,2022-05-01,2022,5,2021-2022,29,34,validado,0,0,validado,,,,,15459,validado
+jun-2022,2022-06-01,2022,6,2021-2022,95,87,validado,0,0,validado,,,,,11333,validado
+jul-2022,2022-07-01,2022,7,2022-2023,52,189,validado,0,0,validado,,,,,13973,validado
+ago-2022,2022-08-01,2022,8,2022-2023,28,74,validado,0,0,validado,,,,,13647,validado
+sep-2022,2022-09-01,2022,9,2022-2023,102,69,validado,0,0,validado,,,,,14386,validado
+oct-2022,2022-10-01,2022,10,2022-2023,78,68,validado,144,1,validado,,,,,23300,validado
+nov-2022,2022-11-01,2022,11,2022-2023,192,42,validado,789,7,por confirmar,,,,,33237,validado
+dic-2022,2022-12-01,2022,12,2022-2023,201,79,validado,0,0,validado,,,,,35463,validado
+ene-2023,2023-01-01,2023,1,2022-2023,291,101,validado,558,3,validado,,,,,46532,validado
+feb-2023,2023-02-01,2023,2,2022-2023,270,111,validado,1222,7,validado,,,,,49901,validado
+mar-2023,2023-03-01,2023,3,2022-2023,159,100,validado,1110,9,por confirmar,,,,,37876,validado
+abr-2023,2023-04-01,2023,4,2022-2023,11,5,validado,0,0,validado,,,,,21787,validado
+may-2023,2023-05-01,2023,5,2022-2023,99,43,validado,0,0,validado,,,,,12920,validado
+jun-2023,2023-06-01,2023,6,2022-2023,26,67,validado,0,0,validado,,,,,11492,validado
+jul-2023,2023-07-01,2023,7,2023-2024,30,137,validado,0,0,validado,,,,,13276,validado
+ago-2023,2023-08-01,2023,8,2023-2024,42,105,validado,0,0,validado,,,,,11841,validado
+sep-2023,2023-09-01,2023,9,2023-2024,71,71,validado,0,0,validado,,,,,15577,validado
+oct-2023,2023-10-01,2023,10,2023-2024,73,76,validado,397,2,validado,,,,,27752,validado
+nov-2023,2023-11-01,2023,11,2023-2024,200,70,validado,942,7,por confirmar,72,validado,,,40975,validado
+dic-2023,2023-12-01,2023,12,2023-2024,142,67,validado,1024,6,validado,258,validado,,,41514,validado
+ene-2024,2024-01-01,2024,1,2023-2024,344,85,validado,1188,7,por confirmar,329,validado,290,validado,65548,validado
+feb-2024,2024-02-01,2024,2,2023-2024,326,162,validado,1198,6,validado,339,validado,252,validado,61368,validado
+mar-2024,2024-03-01,2024,3,2023-2024,213,98,validado,1261,9,por confirmar,170,validado,156,validado,42325,validado
+abr-2024,2024-04-01,2024,4,2023-2024,87,43,validado,0,0,validado,4,validado,59,validado,24179,validado
+may-2024,2024-05-01,2024,5,2023-2024,45,73,validado,0,0,validado,,,30,validado,15555,validado
+jun-2024,2024-06-01,2024,6,2023-2024,41,41,validado,0,0,validado,,,34,validado,12536,validado
+jul-2024,2024-07-01,2024,7,2024-2025,40,207,validado,0,0,validado,,,24,validado,13655,validado
+ago-2024,2024-08-01,2024,8,2024-2025,29,85,validado,0,0,validado,,,71,validado,14814,validado
+sep-2024,2024-09-01,2024,9,2024-2025,93,110,validado,0,0,validado,,,33,validado,19005,validado
+oct-2024,2024-10-01,2024,10,2024-2025,83,109,validado,107,1,validado,,,61,validado,30725,validado
+nov-2024,2024-11-01,2024,11,2024-2025,203,115,validado,782,6,por confirmar,73,validado,84,validado,47825,validado
+dic-2024,2024-12-01,2024,12,2024-2025,190,77,validado,1447,7,validado,217,validado,119,validado,55998,validado
+ene-2025,2025-01-01,2025,1,2024-2025,616,155,validado,2419,12,validado,382,validado,,,72942,validado
+feb-2025,2025-02-01,2025,2,2024-2025,427,169,por confirmar,1462,7,validado,342,validado,,,61500,validado
+mar-2025,2025-03-01,2025,3,2024-2025,274,131,validado,949,5,por confirmar,194,validado,,,46508,validado
+abr-2025,2025-04-01,2025,4,2024-2025,110,62,validado,0,0,validado,9,validado,,,27602,validado
+may-2025,2025-05-01,2025,5,2024-2025,106,68,validado,0,0,validado,,,,,17993,validado
+jun-2025,2025-06-01,2025,6,2024-2025,34,72,validado,0,0,validado,,,,,15069,validado
+jul-2025,2025-07-01,2025,7,2025-2026,135,195,validado,0,0,validado,,,,,16031,validado
+ago-2025,2025-08-01,2025,8,2025-2026,74,51,validado,0,0,validado,,,,,16891,validado
+sep-2025,2025-09-01,2025,9,2025-2026,79,103,validado,0,1,por confirmar,,,,,19792,validado
+oct-2025,2025-10-01,2025,10,2025-2026,131,129,validado,734,3,validado,,,,,33618,validado
+nov-2025,2025-11-01,2025,11,2025-2026,292,95,validado,1615,12,por confirmar,60,inconsistente,,,51824,validado
+dic-2025,2025-12-01,2025,12,2025-2026,251,107,validado,2015,10,validado,218,inconsistente,,,54026,validado
+ene-2026,2026-01-01,2026,1,2025-2026,501,147,validado,931,8,por confirmar,377,inconsistente,,,76716,validado
+feb-2026,2026-02-01,2026,2,2025-2026,451,164,validado,1191,9,por confirmar,420,inconsistente,,,65567,validado
+mar-2026,2026-03-01,2026,3,2025-2026,189,147,validado,1264,10,por confirmar,132,inconsistente,,,49599,validado
+abr-2026,2026-04-01,2026,4,2025-2026,114,71,validado,129,1,validado,0,inconsistente,,,28089,validado
+may-2026,2026-05-01,2026,5,2025-2026,138,50,validado,,,,,,,,17233,validado
+jun-2026,2026-06-01,2026,6,2025-2026,38,59,validado,,,,,,,,12445,validado
+jul-2026,2026-07-01,2026,7,2026-2027,134,179,validado,,,,,,,,15531,validado
+ago-2026,2026-08-01,2026,8,2026-2027,30,77,validado,,,,,,,,,
+sep-2026,2026-09-01,2026,9,2026-2027,52,87,validado,,,,,,,,,

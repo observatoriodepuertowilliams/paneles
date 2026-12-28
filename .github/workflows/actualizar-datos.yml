@@ -1,0 +1,46 @@
+name: Actualizar datos del panel
+# Cada noche baja clima (Open-Meteo), interés en Wikipedia, oferta de OpenStreetMap y una copia de la planilla viva,
+# y las deja en datos/ para que el panel funcione aunque alguna fuente falle. El día 1 guarda una copia mensual.
+# Si la revisión de la planilla encuentra errores, la ejecución termina en rojo y GitHub avisa por correo a la cuenta del Observatorio.
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+    inputs:
+      historico:
+        description: 'Guardar también una copia en datos/historico (1 = sí)'
+        required: false
+        default: '0'
+permissions:
+  contents: write
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bajar fuentes y revisar la planilla
+        id: datos
+        env:
+          GUARDAR_HISTORICO: ${{ github.event.inputs.historico }}
+        run: |
+          set +e
+          python3 scripts/actualizar_datos.py
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+      - name: Guardar los datos en el repositorio
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add datos
+          if git diff --cached --quiet; then echo "Sin cambios"; else git commit -m "Datos del panel actualizados ($(date -u +%Y-%m-%d))" && git push; fi
+      - name: Avisar si la planilla tiene observaciones
+        if: steps.datos.outputs.codigo != '0'
+        run: |
+          echo "::error::La revisión de la planilla viva encontró observaciones. Ver datos/revision.json."
+          exit 1
