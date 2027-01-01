@@ -1,0 +1,7 @@
+clave,valor,nota
+titulo,Indicadores de intensidad turística de la Comuna de Cabo de Hornos,Título del panel (propuesto por el profesor el 27-nov-2026).
+fecha_datos,2026-11-20,Fecha de la última actualización de los datos (AAAA-MM-DD). Cámbiela cada vez que agregue datos.
+publicar_evaluacion_destino,NO,SI o NO. Muestra en el panel los resultados de la evaluación de destino y sus buenas prácticas. Lo decide el equipo local.
+fuente_kpi,1xMONvuoBahYgKsC9vJFFg4kJA5lAy3Kah1FJwFVpitM:0:1,Planilla maestra de indicadores (ID:pestaña:filas de encabezado a saltar).
+fuente_matriz,1XOJqqjz2bmou1pvk8MeOjn48k_uHB1gLdSvThRiHp8k:0:0,"Matriz de evaluación de destino, hoja Evaluación."
+fuente_buenas_practicas,1DUSvvMmSCkZRnvObDdddw0KqWg6UgFUpm15YMAvK25U:1:0,"Buenas prácticas por indicador, hoja Buenas_Practicas."
